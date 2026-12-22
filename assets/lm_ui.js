@@ -204,8 +204,8 @@ function matchShell(){var s=S(),m=s.cur;var sd=sides(m);
  '<div class="ss-ctl" id="ssCtl"><button class="ss-mb" data-a="sty">⚙ <span>Styl</span></button><button class="ss-mb go" data-a="subs">🔁 <span>Zmiany</span> <em id="ssSubs">0/5</em></button></div>'+
  '<div class="ss-end" id="ssEnd"></div></div><div class="ss-ov" id="ssOv"></div></div>'}
 var three=0;function need3D(cb){if(window.THREE||UI.no3d){cb();return}if(three===1){setTimeout(function(){need3D(cb)},120);return}three=1;toast('❄ Wchodzimy na zaśnieżony stadion...');
- var sc=document.createElement('script');var me=document.querySelector('script[src*="lm_ui.js"]');sc.src=(me?me.src.replace(/lm_ui\.js.*$/,''):'assets/')+'three.min.js';sc.onload=function(){three=2;cb()};sc.onerror=function(){UI.no3d=1;three=2;cb()};document.head.appendChild(sc)}
-function startMatch(){if(!window.THREE&&!UI.no3d){need3D(startMatch);return}var s=S(),m=s.cur;
+ var sc=document.createElement('script');var me=document.querySelector('script[src*="lm_ui.js"]');sc.src=(me?me.src.replace(/lm_ui\.js.*$/,''):'assets/')+'three.min.js';sc.onload=function(){var pp=document.createElement('script');pp.src=(me?me.src.replace(/lm_ui\.js.*$/,''):'assets/')+'lm_pp.js?v=lm3';pp.onload=pp.onerror=function(){three=2;cb()};document.head.appendChild(pp)};sc.onerror=function(){UI.no3d=1;three=2;cb()};document.head.appendChild(sc)}
+function startMatch(){if(!window.THREE&&!UI.no3d){need3D(startMatch);return}var s=S(),m=s.cur;if(window.LMCH&&!UI.no3d&&!UI.chOk){if(UI.chL)return;UI.chL=1;toast('⛄ Drużyny wychodzą z szatni...');LMCH.load([s.me,m.opp],function(){UI.chL=0;UI.chOk=1;startMatch()});return}UI.chOk=0;
  var M=MM.newMatch(m);MM.startHalf(M,1);UI.MV={M:M,per:'h1',end:false,tip:0,sheet:null};s.phase='match';UI.tab='pulpit';UI.pick=null;
  if(mob()&&!UI.full)setFull(true);render()}
 function mountMatch(){var MV=UI.MV,M=MV.M;var stage=document.getElementById('ssStage'),cv=document.getElementById('ssCv');

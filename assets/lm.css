@@ -43,3 +43,15 @@
 .lm-sel{width:min(720px,100%);margin:0;padding:10px 14px;border-radius:12px;background:rgba(214,40,57,.14);border:1px solid rgba(255,90,100,.3);color:#f2f7ff;font:500 14px/1.45 var(--bd);text-align:left}
 .lm-sel b{color:#ffd54a}
 #ss.lm .km-pick input{border-color:rgba(255,213,74,.3)}
+/* intro meczu w stylu TV */
+.ss3-intro{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:6px;padding:22px 34px;border-radius:18px;background:linear-gradient(180deg,rgba(8,14,40,.82),rgba(8,14,40,.6));border:1px solid rgba(255,213,74,.45);box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 40px rgba(255,213,74,.18);pointer-events:none;text-align:center;opacity:0}
+.ss3-intro small{font:800 13px var(--bd);letter-spacing:4px;color:#9fe8c6}
+.ss3-intro b{font:400 clamp(26px,4vw,44px)/1 var(--hd);color:#fff;text-transform:uppercase;letter-spacing:.5px}
+.ss3-intro i{font:400 22px var(--hd);font-style:normal;color:#ffd54a}
+.ss3-intro span{margin-top:6px;font:700 13px var(--bd);color:#cbd8f0}
+
+/* większe portrety postaci */
+#ss.lm .km-cr.lg{width:92px;height:98px}#ss.lm .km-cr.xl{width:132px;height:142px}
+@media(max-width:760px){#ss.lm .km-cr.lg{width:80px;height:86px}#ss.lm .km-cr.xl{width:92px;height:98px}}
+/* napis gola w dolnej części kadru, żeby nie zasłaniał strzelca */
+#ss.lm .ss3-ban{top:auto;bottom:88px}

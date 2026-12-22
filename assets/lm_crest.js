@@ -26,11 +26,10 @@ var EM={
 var cache={};
 function svg(code,t){if(cache[code])return cache[code];
  var cr=t.cr,cols=cr.cols,c0=cols[0],c1=cols[1]||'#ffffff',c2=cols[2]||'#ffd54a',id='lm'+code;
- var ring='';for(var i=0;i<12;i++){var ang=i/12*Math.PI*2-Math.PI/2;ring+=flake(50+Math.cos(ang)*39,55+Math.sin(ang)*39,3.2,c1,1.3)}
- var em=(EM[cr.m]||EM.antlers)(c1,c2);
- var s='<svg viewBox="-2 -2 104 112" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="g'+id+'" cx="50%" cy="38%" r="65%"><stop offset="0" stop-color="#ffffff" stop-opacity=".22"/><stop offset="1" stop-color="#000000" stop-opacity=".18"/></radialGradient><clipPath id="'+id+'"><circle cx="50" cy="55" r="46"/></clipPath></defs>'+
-  '<circle cx="50" cy="55" r="48" fill="'+c2+'"/><g clip-path="url(#'+id+')"><circle cx="50" cy="55" r="46" fill="'+c0+'"/>'+ring+'<circle cx="50" cy="55" r="33" fill="'+c0+'" stroke="'+c1+'" stroke-width="1.5" stroke-opacity=".6"/>'+em+'<circle cx="50" cy="55" r="46" fill="url(#g'+id+')"/></g>'+
-  '<circle cx="50" cy="55" r="46.5" fill="none" stroke="'+c2+'" stroke-width="3"/><circle cx="50" cy="55" r="49.5" fill="none" stroke="#0b1430" stroke-width="1.5"/></svg>';
+ var B=(document.querySelector('script[src*="lm_crest.js"]')||{src:'/assets/'}).src.replace(/lm_crest\.js.*$/,'');
+ var s='<svg viewBox="-2 -2 104 112" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="g'+id+'" cx="50%" cy="35%" r="70%"><stop offset="0" stop-color="#ffffff" stop-opacity=".38"/><stop offset="1" stop-color="#000014" stop-opacity=".45"/></radialGradient><clipPath id="'+id+'"><path d="M-2 -2H102V60C102 88 80 101 50 101C20 101 -2 88 -2 60Z"/></clipPath></defs>'+
+  '<circle cx="50" cy="55" r="48" fill="'+c2+'"/><circle cx="50" cy="55" r="43.5" fill="'+c0+'"/><circle cx="50" cy="55" r="43.5" fill="url(#g'+id+')"/>'+flake(20,34,5,'#fff',1.4)+flake(82,42,4,'#fff',1.2)+flake(78,24,3,'#fff',1)+
+  '<image href="'+B+'lm/face_'+code+'.webp?v=lm4" x="-3" y="-3" width="106" height="106" clip-path="url(#'+id+')"/><path d="M4 66A47 47 0 0 0 96 66" fill="none" stroke="'+c2+'" stroke-width="5"/></svg>';
  cache[code]=s;return s}
 window.KMCREST=svg;
 })();

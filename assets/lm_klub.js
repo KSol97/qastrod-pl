@@ -235,8 +235,8 @@ function myPO(){if(!S.po)return null;var lg=lgOf(S.me);var p=S.po[lg];if(!p)retu
  if(e.k===0){for(var i=0;i<2;i++)if(p.sf[i].h===S.me||p.sf[i].a===S.me)return p.sf[i]}else if(p.f&&(p.f.h===S.me||p.f.a===S.me))return p.f;return null}
 
 /* ---------- symulacja ---------- */
-function lam(a,b,home){return clamp(1.15*Math.exp((a-b+(home?1.6:0))/17),.12,3.6)}
-function simQuick(h,a,neutral){var sh=teamStr(h)+gauss()*2.2,sa=teamStr(a)+gauss()*2.2;return[poisson(lam(sh,sa,!neutral)),poisson(lam(sa,sh,false))]}
+function lam(a,b,home){return clamp(1.15*Math.exp((a-b+(home?1.4:0))/25),.2,3.2)}
+function simQuick(h,a,neutral){var sh=teamStr(h)+gauss()*3.2,sa=teamStr(a)+gauss()*3.2;return[poisson(lam(sh,sa,!neutral)),poisson(lam(sa,sh,false))]}
 function scoreGoals(c,n){if(!n||(isF(c)&&!S.euOpen))return;var sq=squadOf(c).filter(function(p){return !p.inj&&p.pos!=='GK'});if(!sq.length)return;
  var top=sq.sort(function(a,b){return b.ovr-a.ovr}).slice(0,13);for(var i=0;i<n;i++){var p=wpick(top,function(x){return ({ST:5,LW:3,RW:3,AM:2.6,CM:1.2,DM:.5,CB:.6,LB:.4,RB:.4}[x.pos]||1)*Math.pow(x.ovr/60,4)});p.cs.g++;p.g++}
  top.slice(0,11).forEach(function(p){p.cs.a++})}
