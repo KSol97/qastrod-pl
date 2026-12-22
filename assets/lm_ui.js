@@ -9,7 +9,7 @@ root.innerHTML='<div class="ss-app" id="ssApp"></div><div class="ss-toast" id="s
 var app=document.getElementById('ssApp');
 
 /* ---------- grafiki ---------- */
-var LMB=(function(){var q=document.querySelector('script[src*="lm_ui.js"]');return (q?q.src.replace(/lm_ui\.js.*$/,''):'assets/')+'lm/'})(),LMV='?v=lm6';
+var LMB=(function(){var q=document.querySelector('script[src*="lm_ui.js"]');return (q?q.src.replace(/lm_ui\.js.*$/,''):'assets/')+'lm/'})(),LMV='?v=lm7';
 function pic(f){return LMB+f+'.webp'+LMV}
 function art(c,pose,cls){return '<img class="lm-art '+(cls||'')+'" src="'+pic('art_'+c+'_'+pose)+'" alt="" draggable="false">'}
 function ic(n,cls){return '<img class="lm-ic '+(cls||'')+'" src="'+pic('ic_'+n)+'" alt="" draggable="false">'}
@@ -51,7 +51,7 @@ function hdSub(){var s=S(),e=s.cal[s.ev];return 'Edycja '+(s.season-2025)+(e?' �
 function header(){var s=S();
  return '<header class="ss-hd"><div class="ss-me">'+crest(s.me,'md')+'<div><b>'+esc(tn(s.me))+'</b><small>'+hdSub()+'</small></div></div>'+
  '<div class="ss-gs">'+gauge('tr','serce','Kibice',s.trust)+gauge('bd','mikolaj','Mikołaj',s.board)+gauge('mo','dzwonek','Szatnia',s.morale)+'<button class="ss-g km-bud" data-a="tab" data-v="trans"><i>'+ic('piernik')+'</i><span><b>'+money(X.bud(s.me)).replace(' pierników','')+'</b><em>Worek</em></span></button></div>'+
- fsBtn()+'</header>'}
+ '<button class="lm-pbtn" data-a="party" title="Kibice wbiegają na boisko"><i>🎆</i><span>Fajerwerki</span></button>'+fsBtn()+'</header>'}
 function nav(){var s=S();return '<nav class="ss-nav">'+TABS.map(function(t){var dot=(t[0]==='media'&&UI.mediaNew)||(t[0]==='trans'&&s.offers&&s.offers.length);var gl=t[0]==='trans'&&s.euOpen&&!s.euSeen;return '<button class="'+(UI.tab===t[0]?'on':'')+(gl?' km-glow':'')+'" data-a="tab" data-v="'+t[0]+'">'+(gl?'<em class="km-nb">EU</em>':'')+'<i>'+ic(t[1])+'</i><span>'+t[2]+'</span>'+(dot?'<b class="ss-dot"></b>':'')+'</button>'}).join('')+'</nav>'}
 
 function norm(s){if(!s)return s;
@@ -104,7 +104,7 @@ function strBar(a,b){var k=Math.round(50+(a-b)*2.2);k=k<18?18:k>82?82:k;return '
 function bigVs(m){var sd=sides(m),me=S().me,sa=sd[0]===me?X.myStr():X.teamStr(m.opp),sb=sd[1]===me?X.myStr():X.teamStr(m.opp);
  return '<div class="lm-vs"><div class="lm-vt">'+art(sd[0],'hero')+'<div class="lm-vn"><b>'+esc(T[sd[0]].sh||tn(sd[0]))+'</b><small>'+esc(posS(sd[0]))+'</small></div></div>'+
  '<div class="lm-vm"><p class="ss-eye">'+esc(m.stage)+'</p><em>VS</em>'+strBar(sa,sb)+'<small>'+esc(m.home?'Gramy u siebie':m.neutral?'Teren neutralny':'Gramy na wyjeździe')+'</small></div>'+
- '<div class="lm-vt r">'+art(sd[1],'hero')+'<div class="lm-vn"><b>'+esc(T[sd[1]].sh||tn(sd[1]))+'</b><small>'+esc(posS(sd[1]))+'</small></div></div></div>'}
+ '<div class="lm-vt r">'+art(sd[1],'heror')+'<div class="lm-vn"><b>'+esc(T[sd[1]].sh||tn(sd[1]))+'</b><small>'+esc(posS(sd[1]))+'</small></div></div></div>'}
 function posS(c){var t=X.table(X.lgOf(c)),i=t.map(function(r){return r.c}).indexOf(c);return i<0?'':t[i].p?(i+1)+'. miejsce · '+t[i].pts+' pkt':'przed pierwszym meczem'}
 function topHead(){var s=S();var m=s.media&&s.media[0];if(m)return m.t;var n=s.news&&s.news[0];return n?n.t:''}
 function winBanner(){var s=S();if(!X.winOpen())return '';var n=(s.offers||[]).length;
@@ -214,13 +214,17 @@ function matchShell(){var s=S(),m=s.cur;var sd=sides(m);
  return '<div class="ss-match"><div class="ss-stage" id="ssStage" data-a="stageTap"><canvas id="ssCv" width="800" height="500"></canvas></div>'+
  '<div class="ss-hud"><div class="ss-sb">'+crest(sd[0],'sm')+'<b>'+esc(code(sd[0]))+'</b><strong id="ssSc">0 : 0</strong><b>'+esc(code(sd[1]))+'</b>'+crest(sd[1],'sm')+'<em id="ssMin">0\'</em></div>'+
  '<div class="ss-pb" id="ssPb"><i style="width:50%"></i></div>'+
- '<div class="ss-htr"><button class="ss-hb km-rep" data-a="skipRep" id="kmRep">⏭ Pomiń powtórkę</button><button class="ss-hb" data-a="repTog" id="kmRT"><small>Powtórki</small> '+(UI.noRep?'wył.':'wł.')+'</button><button class="ss-hb" data-a="spd" id="ssSpd"><small>Tempo</small> x'+UI.spd+'</button><button class="ss-hb" data-a="skip">Koniec ⏭</button>'+(UI.full?'':'<button class="ss-hb lm-hfs" data-a="full">⛶ Pełny ekran</button>')+'</div>'+
+ '<div class="ss-htr"><button class="ss-hb km-rep" data-a="skipRep" id="kmRep">⏭ Pomiń powtórkę</button><button class="ss-hb" data-a="repTog" id="kmRT"><small>Powtórki</small> '+(UI.noRep?'wył.':'wł.')+'</button><button class="ss-hb" data-a="spd" id="ssSpd"><small>Tempo</small> x'+UI.spd+'</button><button class="ss-hb lm-skip" data-a="skip">⏭ <span>Dokończ mecz</span></button>'+(UI.full?'':'<button class="ss-hb lm-hfs" data-a="full">⛶ Pełny ekran</button>')+'</div>'+
  '<div class="ss-com" id="ssComm">Sędzia gwiżdże. Zaczynamy!</div><div class="ss-tip" id="ssNote"></div>'+
- '<button class="lm-fire" id="lmFire" data-a="fire"><i>🎆</i><span>Wystrzel fajerwerki</span></button><div class="ss-ctl" id="ssCtl"><button class="ss-mb" data-a="sty">⚙ <span>Styl</span></button><button class="ss-mb go" data-a="subs">🔁 <span>Zmiany</span> <em id="ssSubs">0/5</em></button></div>'+
+ '<div class="ss-ctl" id="ssCtl"><button class="ss-mb" data-a="sty">⚙ <span>Styl</span></button><button class="ss-mb go" data-a="subs">🔁 <span>Zmiany</span> <em id="ssSubs">0/5</em></button></div>'+
  '<div class="ss-end" id="ssEnd"></div></div><div class="ss-ov" id="ssOv"></div></div>'}
 var three=0;function need3D(cb){if(window.THREE||UI.no3d){cb();return}if(three===1){setTimeout(function(){need3D(cb)},120);return}three=1;
- var sc=document.createElement('script');var me=document.querySelector('script[src*="lm_ui.js"]');sc.src=(me?me.src.replace(/lm_ui\.js.*$/,''):'assets/')+'three.min.js';sc.onload=function(){var pp=document.createElement('script');pp.src=(me?me.src.replace(/lm_ui\.js.*$/,''):'assets/')+'lm_pp.js?v=lm6';pp.onload=pp.onerror=function(){three=2;cb()};document.head.appendChild(pp)};sc.onerror=function(){UI.no3d=1;three=2;cb()};document.head.appendChild(sc)}
-function loadOn(){var s=S(),m=s.cur,sd=sides(m),el=document.getElementById('lmLoad');if(el)return;el=document.createElement('div');el.id='lmLoad';el.className='lm-load';el.innerHTML='<div class="lm-lin"><div class="lm-lv">'+art(sd[0],'hero')+'<b>VS</b>'+art(sd[1],'hero','r')+'</div><p>Drużyny wychodzą na boisko</p><div class="lm-bar"><i></i></div></div>';root.appendChild(el)}
+ var sc=document.createElement('script');var me=document.querySelector('script[src*="lm_ui.js"]');sc.src=(me?me.src.replace(/lm_ui\.js.*$/,''):'assets/')+'three.min.js';sc.onload=function(){var pp=document.createElement('script');pp.src=(me?me.src.replace(/lm_ui\.js.*$/,''):'assets/')+'lm_pp.js?v=lm7';pp.onload=pp.onerror=function(){three=2;cb()};document.head.appendChild(pp)};sc.onerror=function(){UI.no3d=1;three=2;cb()};document.head.appendChild(sc)}
+/* mały żart: kibice naszej drużyny wbiegają na murawę i strzelają fajerwerkami przez 10 sekund */
+var PT=null;function partyOn(){if(PT)return;var me=S().me,el=document.createElement('div');el.className='lm-party';el.innerHTML='<div class="lm-pst"></div><div class="lm-pcap"><b>'+esc(T[me].sh||tn(me))+' świętują!</b><span>Kibice wbiegli na boisko</span></div><button class="ss-btn ghost" data-a="partyX">Pomiń</button><div class="lm-pdim"><div class="lm-bar"><i></i></div></div>';root.appendChild(el);PT={el:el};
+ setTimeout(function(){need3D(function(){if(!PT)return;if(!window.THREE||UI.no3d||!window.SS3D||!SS3D.party){partyOff();toast('Fajerwerki potrzebują grafiki 3D.');return}LMCH.load([me],function(){if(!PT)return;setTimeout(function(){if(!PT)return;try{PT.p=SS3D.party(el.querySelector('.lm-pst'),me,partyOff)}catch(e){console.error(e);partyOff();return}if(PT)setTimeout(function(){el.classList.add('go')},120)},60)})})},70)}
+function partyOff(){if(!PT)return;var el=PT.el;PT=null;el.classList.add('bye');setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el)},430)}
+function loadOn(){var s=S(),m=s.cur,sd=sides(m),el=document.getElementById('lmLoad');if(el)return;el=document.createElement('div');el.id='lmLoad';el.className='lm-load';el.innerHTML='<div class="lm-lin"><div class="lm-lv">'+art(sd[0],'hero')+'<b>VS</b>'+art(sd[1],'heror')+'</div><p>Drużyny wychodzą na boisko</p><div class="lm-bar"><i></i></div></div>';root.appendChild(el)}
 function loadOff(){var el=document.getElementById('lmLoad');if(!el||el.bye)return;el.bye=1;el.classList.add('bye');setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el)},450)}
 function goMatch(){loadOn();setTimeout(startMatch,70)}
 function startMatch(){if(!window.THREE&&!UI.no3d){need3D(startMatch);return}var s=S(),m=s.cur;if(window.LMCH&&!UI.no3d&&!UI.chOk){if(UI.chL)return;UI.chL=1;LMCH.load([s.me,m.opp].concat(X.squadOf(s.me).concat(X.squadOf(m.opp)).map(X.raceOf)),function(){UI.chL=0;UI.chOk=1;startMatch()});return}UI.chOk=0;
@@ -235,7 +239,7 @@ function unmountMatch(){if(!UI.mm)return;UI.mm=0;var MV=UI.MV;if(MV){if(MV.V)MV.
 function renderOv(){var el=document.getElementById('ssOv');if(!el)return;var MV=UI.MV;var h='';
  if(MV.sheet==='ht'||MV.sheet==='subs')h=subsSheet(MV.sheet);else if(MV.sheet==='inj')h=MV.injH;else if(MV.sheet==='pen')h=MV.penH;else if(MV.sheet==='sty')h='<div class="ss-pop" data-a="noop"><p>Styl gry · zmiana od razu</p>'+stylesHTML()+'</div>';
  el.innerHTML=h;el.className='ss-ov'+(h?' on':'')+(MV.sheet==='sty'?' pop':'');
- var su=document.getElementById('ssSubs');if(su)su.textContent=MV.M.subs+'/5';var ctl=document.getElementById('ssCtl');if(ctl)ctl.style.display=MV.end?'none':'';var fb=document.getElementById('lmFire');if(fb)fb.style.display=MV.r3d?'':'none'}
+ var su=document.getElementById('ssSubs');if(su)su.textContent=MV.M.subs+'/5';var ctl=document.getElementById('ssCtl');if(ctl)ctl.style.display=MV.end?'none':''}
 function statRow(l,a,b,u){var t=(a+b)||1;return '<div class="ss-str"><b>'+a+(u||'')+'</b><span><i style="width:'+(a/t*100)+'%"></i></span><small>'+l+'</small><span class="r"><i style="width:'+(b/t*100)+'%"></i></span><b>'+b+(u||'')+'</b></div>'}
 function scorers(M,t){return M.hl.filter(function(h){return h.kind==='goal'&&h.t===t&&h._done&&h.min<=UI.MV.V.clock}).map(function(h){return esc(t==='P'?sur(P(h.sid).n):sur(h.name||'rywal'))+' '+h.min+'\''}).join(', ')}
 function subsSheet(kind){var MV=UI.MV,M=MV.M,V=MV.V;var s=S(),m=s.cur,sd=sides(m),hm=sd[0]===s.me;var st=MM.stats(M,V.clock);
@@ -303,7 +307,7 @@ function post(){var s=S(),M=UI.post;if(!M){s.phase='hub';return hub()}
  var rts=M.used.slice().sort(function(x,y){return M.rt[y]-M.rt[x]});var mvp=rts[0];var hd=M.head[0]||{t:'',b:'',tone:'n'};var tw=M.social&&M.social[0];
  function dl(l,v,inv){v=v||0;var good=inv?v<0:v>0;return '<span class="ss-dl '+(v===0?'':good?'up':'dn')+'">'+l+' <b>'+(v>0?'+':'')+v+'</b></span>'}
  var h='<div class="ss-fill ss-post km-post r'+M.res+'"><p class="ss-eye">'+esc(m.stage)+(M.quick?' · szybki wynik':'')+'</p>'+
- '<div class="lm-res"><div class="lm-ra">'+art(sd[0],a>b?'win':a<b?'sad':'hero')+'</div><div class="lm-rm"><strong>'+a+'<i>:</i>'+b+'</strong><p class="lm-rt"><span>'+esc(T[sd[0]].sh||tn(sd[0]))+'</span><span>'+esc(T[sd[1]].sh||tn(sd[1]))+'</span></p><p class="ss-rl">'+(M.res==='W'?'ZWYCIĘSTWO':M.res==='L'?'PORAŻKA':'REMIS')+(M.pens?' · karne '+M.pens.p+':'+M.pens.o:'')+'</p>'+(m.agg?'<p class="km-agg big '+(M.adv?'ok':'bad')+'">Dwumecz '+(M.gP+m.agg[0])+':'+(M.gO+m.agg[1])+' · '+(M.adv?'AWANS!':'ODPADAMY')+'</p>':(M.ko&&m.kind!=='L'?'<p class="km-agg big '+(M.adv?'ok':'bad')+'">'+(M.adv?'AWANS!':'ODPADAMY')+'</p>':''))+(sc?'<p class="ss-scr2">⚽ '+sc+'</p>':'')+'</div><div class="lm-ra r">'+art(sd[1],b>a?'win':b<a?'sad':'hero')+'</div></div>'+
+ '<div class="lm-res"><div class="lm-ra">'+art(sd[0],a>b?'win':a<b?'sad':'hero')+'</div><div class="lm-rm"><strong>'+a+'<i>:</i>'+b+'</strong><p class="lm-rt"><span>'+esc(T[sd[0]].sh||tn(sd[0]))+'</span><span>'+esc(T[sd[1]].sh||tn(sd[1]))+'</span></p><p class="ss-rl">'+(M.res==='W'?'ZWYCIĘSTWO':M.res==='L'?'PORAŻKA':'REMIS')+(M.pens?' · karne '+M.pens.p+':'+M.pens.o:'')+'</p>'+(m.agg?'<p class="km-agg big '+(M.adv?'ok':'bad')+'">Dwumecz '+(M.gP+m.agg[0])+':'+(M.gO+m.agg[1])+' · '+(M.adv?'AWANS!':'ODPADAMY')+'</p>':(M.ko&&m.kind!=='L'?'<p class="km-agg big '+(M.adv?'ok':'bad')+'">'+(M.adv?'AWANS!':'ODPADAMY')+'</p>':''))+(sc?'<p class="ss-scr2">⚽ '+sc+'</p>':'')+'</div><div class="lm-ra r">'+art(sd[1],b>a?'win':b<a?'sad':'heror')+'</div></div>'+
  '<div class="ss-dls">'+dl('❤ Kibice',M.dT)+dl('🎅 Mikołaj',M.dB)+(mvp?'<span class="ss-dl mvp">⭐ '+esc(sur(P(mvp).n))+' <b>'+M.rt[mvp].toFixed(1)+'</b></span>':'')+'</div>'+
  '<div class="ss-paper big lm-front t'+hd.tone+'"><small>Kurier Bieguna</small><b>'+esc(hd.t)+'</b>'+(hd.b?'<p>'+esc(hd.b)+'</p>':'')+'</div>'+
  (tw?'<p class="ss-tw"><b>'+esc(tw.h)+'</b> '+esc(tw.t)+'</p>':'')+postTable(m)+'</div>';
@@ -366,7 +370,7 @@ var DR1={REN:'renifer',ELF:'elf',PIN:'pingwin',BAL:'bałwan',PIE:'piernik',NIE:'
 function dress(p){var r=X.raceOf(p);return r!==p.cl&&DR1[r]&&DR2[p.cl]?'<p class="lm-dr">🎭 To '+DR1[r]+' przebran'+(r==='SOW'||r==='ZRZ'?'a':'y')+' za '+DR2[p.cl]+'</p>':''}
 function pinfo(id){var s=S(),p=P(id);function c(l,v){return '<div><small>'+l+'</small><b>'+v+'</b></div>'}var mine=p.cl===s.me;
  var h='<div class="ss-pi">'+tile(p)+'<div><h3>'+esc(p.n)+'</h3><p class="ss-mut">'+X.POSN[p.pos]+' · '+X.age(p)+' lat · '+crest(p.cl,'sm')+' '+esc(tn(p.cl))+'</p>'+dress(p)+'</div></div><div class="ss-pg">'+
- c('Potencjał',p.pot)+c('Forma',formIc(p))+c('Wartość',money(X.value(p)))+c('Sezon',p.cs.a+' m. / '+p.cs.g+' g.')+c('Zdrowie',p.inj?'🚑 '+p.inj+' kol.':'✅')+c('Nastrój',p.mood>=70?'😀':p.mood>=45?'🙂':'😠')+'</div>';
+ c('Potencjał',p.pot)+c('Forma',formIc(p))+c('Wartość',mny(X.value(p)))+c('Sezon',p.cs.a+' m. / '+p.cs.g+' g.')+c('Zdrowie',p.inj?'🚑 '+p.inj+' kol.':'✅')+c('Nastrój',p.mood>=70?'😀':p.mood>=45?'🙂':'😠')+'</div>';
  if(mine){var op=X.winOpen();
   h+='<div class="km-act">'+btn(p.tl?'Zdejmij z listy transferowej':'📋 Wystaw na listę transferową','tl','ghost',' data-v="'+id+'"')+(X.age(p)<=19?btn('⬇ Do juniorów','ydown','ghost',' data-v="'+id+'"'):'')+
    (op?btn('💸 Sprzedaj od ręki za '+money(Math.round(X.value(p)*.6/10000)*10000),'qsell','bad',' data-v="'+id+'"'):'')+'</div>'+
@@ -374,38 +378,42 @@ function pinfo(id){var s=S(),p=P(id);function c(l,v){return '<div><small>'+l+'</
  else h+=buyBox(p);
  UI.modal=h;render()}
 function buyBox(p){var s=S();var ask=X.askPrice(p,s.me);var b=X.bud(s.me);var dl=X.LVL[X.lgOf(p.cl)]!=null?X.LVL[X.lgOf(p.cl)]-X.LVL[X.lgOf(s.me)]:(X.willing(p,s.me,1)<.2?2:X.willing(p,s.me,1)<.5?1:0);
- var h='<p class="ss-lbl">Oferta transferowa · cena wywoławcza '+money(ask)+'</p>';
+ var h='<p class="ss-lbl">Oferta transferowa · cena '+money(ask)+'</p>';
  if(!X.canBuy(p))return h+'<p class="ss-mut">🔒 Okno jest zamknięte. Kupujesz przed turniejem (do 3. kolejki) i na Giełdzie prezentów (do 10. kolejki).</p>';
  if(p.lock===X.winId())return h+'<p class="ss-mut">❌ Ten zawodnik odmówił w tym oknie.</p>';
  if(dl>=2)h+='<p class="ss-mut">⚠ Zawodnik gra dwie ligi wyżej. Prawie na pewno odmówi.</p>';else if(dl===1)h+='<p class="ss-mut">⚠ Zawodnik gra ligę wyżej. Wyższa oferta zwiększa szansę.</p>';
  h+='<div class="km-bids">'+[[1,'Cena'],[1.25,'+25%'],[1.5,'+50%'],[2,'×2']].map(function(o){var fee=Math.round(ask*o[0]/10000)*10000;var w=Math.round(X.willing(p,s.me,o[0])*100);var dis=fee>b;
-  return '<button class="km-bid'+(dis?' dis':'')+'" data-a="buy" data-v="'+p.id+'" data-m="'+o[0]+'"'+(dis?' disabled':'')+'><b>'+o[1]+'</b><span>'+money(fee)+'</span><small class="'+(w>=70?'ok':w>=35?'mid':'lo')+'">szansa '+w+'%</small></button>'}).join('')+'</div>'+
+  return '<button class="km-bid'+(dis?' dis':'')+'" data-a="buy" data-v="'+p.id+'" data-m="'+o[0]+'"'+(dis?' disabled':'')+'><b>'+o[1]+'</b><span>'+mny(fee)+'</span><small class="'+(w>=70?'ok':w>=35?'mid':'lo')+'">szansa '+w+'%</small></button>'}).join('')+'</div>'+
   '<p class="ss-mut">Worek: '+money(b)+'. Jedna próba na zawodnika w oknie.</p>';return h}
 
 /* ---------- transfery ---------- */
-function transView(){var s=S();var op=X.winOpen();var mk=UI.mk;if(s.euOpen&&!s.euSeen){s.euSeen=1;X.save()}
- var h=title('Transfery','Worek: <b>'+money(X.bud(s.me))+'</b>')+'<div class="ss-fill ss-list km-trans">';
- 
- if(X.euWin()&&!op)h+='<div class="km-tst on"><b>🌍 Specjalne okno europejskie otwarte</b><small>Po wejściu do 1. Ligi Europejskiej przez 3 kolejki możesz kupować zawodników z europejskich klubów. Potem zwykłe okna: lato i zima.</small></div>';
- h+='<div class="km-tst '+(op?'on':'off')+'"><b>'+(op?(X.winName()==='letnie'?'🟢 Okno transferowe otwarte':'🎁 Giełda prezentów otwarta'):'🔒 Okno transferowe zamknięte')+'</b><small>'+(op?'Kupujesz i sprzedajesz do '+(X.winName()==='letnie'?'3.':'10.')+' kolejki.':'Okna: przed turniejem (do 3. kolejki) i Giełda prezentów (po 7. kolejce, do 10.). Możesz przeglądać rynek.')+'</small></div>';
- if(s.offers&&s.offers.length){h+='<p class="ss-lbl">📨 Oferty za Twoich zawodników</p>'+s.offers.map(function(o){var p=P(o.pid);if(!p)return '';return '<div class="km-off"><span>'+crest(o.from,'sm')+' <b>'+esc(tn(o.from))+'</b> chce <b>'+esc(p.n)+'</b> ('+p.ovr+')<small>Oferta '+money(o.amt)+' · wartość '+money(X.value(p))+'</small></span>'+btn('✅ Sprzedaj','offY','go sm',' data-v="'+o.id+'"')+btn('✕','offN','ghost sm',' data-v="'+o.id+'"')+'</div>'}).join('')}
- var max=[0,500000,1000000,2000000];
- h+='<p class="ss-lbl">🔎 Rynek</p><div class="km-flt">'+
-  '<div class="ss-seg sm">'+[['ALL','Poz.'],['BR','BR'],['OBR','OBR'],['POM','POM'],['NAP','NAP']].map(function(f){return '<button class="'+(mk.g===f[0]?'on':'')+'" data-a="mkg" data-v="'+f[0]+'">'+f[1]+'</button>'}).join('')+'</div>'+
-  '<div class="ss-seg sm">'+max.map(function(v){return '<button class="'+(mk.max===v?'on':'')+'" data-a="mkm" data-v="'+v+'">'+(v?'do '+money(v).replace(' pierników',''):'Każda cena')+'</button>'}).join('')+'</div>'+
-  '<input class="ss-q" data-a="mkq" placeholder="Szukaj nazwiska lub klubu..." value="'+esc(mk.q)+'"></div>'+
-  '<div class="ss-sortb">'+[['ovr','Ocena'],['pot','Potencjał'],['cheap','Cena'],['young','Wiek']].map(function(o){return '<button class="'+(mk.s===o[0]?'on':'')+'" data-a="mks" data-v="'+o[0]+'">'+o[1]+'</button>'}).join('')+'</div>';
- var q=mk.q.toLowerCase();var all=X.plist().filter(function(p){if(p.cl===s.me||X.isY(p.cl))return false;if(X.isF(p.cl)&&!s.euOpen)return false;var lg=X.lgOf(p.cl);if(mk.lg!=='ALL'&&lg!==mk.lg)return false;if(mk.g!=='ALL'&&X.POSG[p.pos]!==mk.g)return false;
-  if(q&&p.n.toLowerCase().indexOf(q)<0&&tn(p.cl).toLowerCase().indexOf(q)<0)return false;return true});
- if(mk.max)all=all.filter(function(p){return X.value(p)<=mk.max});
- var sk={ovr:function(p){return -p.ovr*100+X.age(p)},pot:function(p){return -p.pot*100+X.age(p)},cheap:function(p){return X.value(p)},young:function(p){return X.age(p)*100-p.pot}}[mk.s];
- all.sort(function(a,b){return sk(a)-sk(b)});
- h+='<p class="ss-mut">'+all.length+' zawodników · pokazuję 60 · cena zależy od ligi i roli w klubie</p>'+all.slice(0,60).map(function(p){return mrow(p)}).join('');
- var log=s.trlog.filter(function(t){return t.y===s.season}).slice(0,10);
- if(log.length)h+='<p class="ss-lbl">🔁 Ostatnie transfery w Krainie Śniegu</p>'+log.map(function(t){return '<div class="km-lg"><b>'+esc(t.n)+'</b> <span>'+esc(tn(t.f))+' → '+esc(tn(t.t))+'</span><em>'+money(t.fee)+'</em></div>'}).join('');
- return h+'</div>'}
-function mrow(p){var s=S();var ask=X.askPrice(p,s.me);var lk=p.lock===X.winId();
- return '<button class="ss-row" data-a="pinfo" data-v="'+p.id+'">'+tile(p)+'<span><b>'+esc(p.n)+(lk?' ❌':'')+'</b><small>'+X.POSN[p.pos]+' · '+X.age(p)+' l. · pot. '+p.pot+' · '+crest(p.cl,'xs')+' '+flagI(p.cl)+esc(tn(p.cl))+'</small></span>'+formIc(p)+'<em class="km-val'+(ask>X.bud(s.me)?' no':'')+'">'+mny(ask)+'</em></button>'}
+var GNP={ALL:'Wszyscy',BR:'Bramkarze',OBR:'Obrońcy',POM:'Pomocnicy',NAP:'Napastnicy'};
+function potSt(p){var n=p.pot>=80?5:p.pot>=76?4:p.pot>=72?3:p.pot>=68?2:1;return '<i>'+'★★★★★'.slice(0,n)+'</i><s>'+'★★★★★'.slice(0,5-n)+'</s>'}
+/* o ile zawodnik jest lepszy od najlepszego, jakiego mamy na tej pozycji */
+var BST=null;function bestAt(pos){if(!BST)BST={};if(BST[pos]==null){var m=0;X.mySquad().forEach(function(q){var v=X.eff(q,pos);if(v>m)m=v});BST[pos]=m}return BST[pos]}
+function gainTx(p){var d=Math.round(p.ovr-bestAt(p.pos));return d>0?'<em class="g up">+'+d+' do składu</em>':p.pot-bestAt(p.pos)>1&&X.age(p)<=22?'<em class="g eq">talent na lata</em>':d>=-3?'<em class="g eq">na zmianę</em>':'<em class="g dn">słabszy</em>'}
+function transView(){var s=S(),op=X.winOpen(),mk=UI.mk,tb=UI.tt||'rynek',bud=X.bud(s.me),of=(s.offers||[]).filter(function(o){return P(o.pid)}),sq=X.mySquad();BST=null;if(s.euOpen&&!s.euSeen){s.euSeen=1;X.save()}
+ var h='<div class="lm-tr0"><div><h2>Transfery</h2><p class="'+(op?'on':'')+'">'+(op?'Okno otwarte do '+(X.winName()==='letnie'?'3.':'10.')+' kolejki':'Okno zamknięte. '+(s.ev<s.calW2b?'Następne po 7. kolejce.':'Następne w nowej edycji.'))+'</p></div>'+
+  '<div class="lm-wal">'+ic('piernik')+'<span><small>Twój worek</small><b>'+money(bud).replace(' pierników','')+'</b></span></div><div class="lm-wal">'+ic('koszulka')+'<span><small>Kadra</small><b>'+sq.length+' z 32</b></span></div></div>'+
+  '<div class="lm-tabs">'+(mob()?[['rynek','Kup',0],['oferty','Oferty',of.length],['moi','Sprzedaj',0],['hist','Historia',0]]:[['rynek','Kup zawodnika',0],['oferty','Oferty dla Ciebie',of.length],['moi','Sprzedaj swoich',0],['hist','Historia',0]]).map(function(t){return '<button class="'+(tb===t[0]?'on':'')+'" data-a="tt" data-v="'+t[0]+'">'+t[1]+(t[2]?'<b>'+t[2]+'</b>':'')+'</button>'}).join('')+'</div>';
+ return h+'<div class="ss-fill lm-tb">'+(tb==='oferty'?trOffers(of):tb==='moi'?trMine(sq,op):tb==='hist'?trHist():trMarket(op,bud))+'</div>'}
+function trOffers(of){if(!of.length)return '<div class="lm-empty">'+ic('prezent')+'<b>Na razie nikt nie pyta o Twoich zawodników</b><p>Wystaw kogoś na listę w zakładce Sprzedaj swoich, a oferty przyjdą po kolejce.</p></div>';
+ return '<div class="lm-ofs">'+of.map(function(o){var p=P(o.pid),v=X.value(p),r=Math.round((o.amt/v-1)*100);return '<div class="lm-of">'+tile(p)+'<div class="n"><b>'+esc(p.n)+'</b><small>'+X.POSN[p.pos]+' · '+X.age(p)+' lat</small></div><div class="f">'+crest(o.from,'sm')+'<span><small>Chce go kupić</small><b>'+esc(T[o.from].sh||tn(o.from))+'</b></span></div><div class="m"><b>'+mny(o.amt)+'</b><small class="'+(r>=0?'up':'dn')+'">'+(r>=0?r+'% powyżej wartości':-r+'% poniżej wartości')+'</small></div><div class="b">'+btn('Sprzedaj','offY','go sm',' data-v="'+o.id+'"')+btn('Odrzuć','offN','ghost sm',' data-v="'+o.id+'"')+'</div></div>'}).join('')+'</div>'}
+function trMine(sq,op){var L=sq.slice().sort(function(a,b){return X.value(b)-X.value(a)});return '<p class="lm-tip">'+(op?'Włącz „Na sprzedaż”, a po każdej kolejce mogą przyjść oferty. Kliknij zawodnika, żeby sprzedać go od ręki.':'Okno jest zamknięte, ale możesz już wybrać, kogo chcesz sprzedać.')+'</p><div class="lm-mk">'+L.map(function(p){return '<div class="lm-mr my" data-a="pinfo" data-v="'+p.id+'">'+tile(p)+'<div class="n"><b>'+esc(p.n)+'</b><small>'+X.POSN[p.pos]+' · '+X.age(p)+' lat</small></div><div class="p"><small>Potencjał</small><span>'+potSt(p)+'</span></div><div class="c"><small>Wartość</small><b>'+mny(X.value(p))+'</b></div><button class="lm-sw'+(p.tl?' on':'')+'" data-a="tlq" data-v="'+p.id+'"><i></i>'+(p.tl?'Na sprzedaż':'Zostaje')+'</button></div>'}).join('')+'</div>'}
+function trHist(){var s=S(),log=s.trlog.filter(function(t){return t.y===s.season}).slice(0,30);if(!log.length)return '<div class="lm-empty">'+ic('gazeta')+'<b>W tej edycji nie było jeszcze transferów</b></div>';
+ return '<div class="lm-mk">'+log.map(function(t){var me=t.t===s.me||t.f===s.me;return '<div class="lm-hr'+(me?' me':'')+'"><b>'+esc(t.n)+'</b><span>'+crest(t.f,'xs')+esc(T[t.f]?T[t.f].sh||tn(t.f):t.f)+' <u>›</u> '+crest(t.t,'xs')+esc(T[t.t]?T[t.t].sh||tn(t.t):t.t)+'</span><em>'+mny(t.fee)+'</em></div>'}).join('')+'</div>'}
+function trMarket(op,bud){var s=S(),mk=UI.mk,q=mk.q.toLowerCase(),base=X.plist().filter(function(p){return !(p.cl===s.me||X.isY(p.cl)||(X.isF(p.cl)&&!s.euOpen))});
+ var all=base.filter(function(p){if(mk.g!=='ALL'&&X.POSG[p.pos]!==mk.g)return false;if(mk.can&&X.askPrice(p,s.me)>bud)return false;if(mk.up&&p.ovr<=bestAt(p.pos))return false;if(q&&p.n.toLowerCase().indexOf(q)<0&&tn(p.cl).toLowerCase().indexOf(q)<0)return false;return true});
+ var sk={ovr:function(p){return -p.ovr*100+X.age(p)},pot:function(p){return -p.pot*100+X.age(p)},cheap:function(p){return X.value(p)},young:function(p){return X.age(p)*100-p.pot}}[mk.s];all.sort(function(a,b){return sk(a)-sk(b)});var lim=mk.lim||24,h='';
+ if(op&&mk.g==='ALL'&&!q&&!mk.can&&!mk.up){var rec=base.filter(function(p){var b0=bestAt(p.pos);return p.lock!==X.winId()&&(p.ovr-b0>-4||(p.pot-b0>1&&X.age(p)<=22))&&X.askPrice(p,s.me)<=bud}).sort(function(a,b){return (b.ovr-bestAt(b.pos)+(b.pot-b.ovr)*.15)-(a.ovr-bestAt(a.pos)+(a.pot-a.ovr)*.15)}).slice(0,3);
+  if(rec.length)h+='<p class="lm-h">Stać Cię na nich i pomogą drużynie</p><div class="lm-rec">'+rec.map(function(p){return '<button class="lm-rc" data-a="pinfo" data-v="'+p.id+'">'+tile(p)+'<span><b>'+esc(p.n)+'</b><small>'+X.POSN[p.pos]+' · '+esc(T[p.cl].sh||tn(p.cl))+'</small>'+gainTx(p)+'</span><strong>'+mny(X.askPrice(p,s.me))+'</strong></button>'}).join('')+'</div>'}
+ h+='<div class="lm-flt"><div class="lm-pills">'+Object.keys(GNP).map(function(k){return '<button class="'+(mk.g===k?'on':'')+'" data-a="mkg" data-v="'+k+'">'+GNP[k]+'</button>'}).join('')+'</div>'+
+  '<div class="lm-f2"><input class="ss-q" data-a="mkq" placeholder="Szukaj nazwiska lub drużyny" value="'+esc(mk.q)+'"><button class="lm-sw'+(mk.can?' on':'')+'" data-a="mkcan"><i></i>Stać mnie</button><button class="lm-sw'+(mk.up?' on':'')+'" data-a="mkup"><i></i>Wzmocnienia</button>'+
+  '<label class="lm-srt">Sortuj<select data-a="mksel">'+[['ovr','od najlepszych'],['pot','największy potencjał'],['cheap','od najtańszych'],['young','od najmłodszych']].map(function(o){return '<option value="'+o[0]+'"'+(mk.s===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></label></div></div>';
+ if(!all.length)return h+'<div class="lm-empty">'+ic('koszulka')+'<b>Nikt nie pasuje do tych filtrów</b><p>Wyłącz „Stać mnie” albo „Wzmocnienia”.</p></div>';
+ h+='<div class="lm-mk">'+all.slice(0,lim).map(function(p){return mrow(p,op,bud)}).join('')+'</div>'+(all.length>lim?'<button class="ss-btn ghost lm-more" data-a="mkmore">Pokaż więcej ('+(all.length-lim)+')</button>':'');return h}
+function mrow(p,op,bud){var s=S(),ask=X.askPrice(p,s.me),lk=p.lock===X.winId(),no=ask>bud;
+ return '<div class="lm-mr" data-a="pinfo" data-v="'+p.id+'">'+tile(p)+'<div class="n"><b>'+esc(p.n)+'</b><small>'+X.POSN[p.pos]+' · '+X.age(p)+' lat</small></div><div class="k">'+crest(p.cl,'xs')+'<span>'+esc(T[p.cl].sh||tn(p.cl))+'</span></div><div class="p"><small>Potencjał</small><span>'+potSt(p)+'</span></div><div class="w">'+gainTx(p)+'</div><div class="c"><small>Cena</small><b class="'+(no?'no':'')+'">'+mny(ask)+'</b></div><span class="lm-buy'+(lk||no||!op?' off':'')+'">'+(lk?'Odmówił':!op?'Zamknięte':no?'Za drogi':'Kup')+'</span></div>'}
 
 /* ---------- tabele ---------- */
 function zones(lg){var z={};if(lg==='E'){z[1]=['up','Złota Bombka'];z[8]=['dn','Czerwona latarnia']}else{z[1]=z[2]=['up','Awans'];z[3]=z[4]=z[5]=z[6]=['po','Baraże'];z[16]=z[17]=z[18]=['dn','Spadek']}return z}
@@ -437,7 +445,7 @@ function youthView(){var s=S();var yl=X.myYouth().sort(function(a,b){return b.po
  if(yt.length){var Z={};Z[1]=['up','Mistrz juniorów'];h+='<p class="ss-lbl">Liga juniorów · '+esc(X.LG[s.yl.lg])+(yi>=0?' · Twoje miejsce: '+(yi+1)+'.':'')+'</p><div class="ss-tab km-tab"><table><tr><th></th><th></th><th>M</th><th>Br.</th><th>Pkt</th></tr>'+yt.map(function(r,i){return '<tr class="'+(r.c===s.me?'me ':'')+(Z[i+1]?'z-'+Z[i+1][0]:'')+'"><td>'+(i+1)+'</td><td>'+crest(r.c,'xs')+' '+esc(tn(r.c))+'</td><td>'+r.p+'</td><td>'+r.gf+':'+r.ga+'</td><td><b>'+r.pts+'</b></td></tr>'}).join('')+'</table></div>'}
  return h+'</div>'}
 function yinfo(id){var p=P(id);function c(l,v){return '<div><small>'+l+'</small><b>'+v+'</b></div>'}
- UI.modal='<div class="ss-pi"><i class="t'+tier(p.ovr)+'">'+p.ovr+'</i><div><h3>'+esc(p.n)+'</h3><p class="ss-mut">'+X.POSN[p.pos]+' · '+X.age(p)+' lat · junior</p></div></div><div class="ss-pg">'+c('Potencjał',p.pot)+c('Forma',formIc(p))+c('Wartość',money(X.value(p)))+c('Sezon',p.cs.a+' m. / '+p.cs.g+' g.')+'</div>'+
+ UI.modal='<div class="ss-pi"><i class="t'+tier(p.ovr)+'">'+p.ovr+'</i><div><h3>'+esc(p.n)+'</h3><p class="ss-mut">'+X.POSN[p.pos]+' · '+X.age(p)+' lat · junior</p></div></div><div class="ss-pg">'+c('Potencjał',p.pot)+c('Forma',formIc(p))+c('Wartość',mny(X.value(p)))+c('Sezon',p.cs.a+' m. / '+p.cs.g+' g.')+'</div>'+
   '<div class="km-act">'+btn('⬆ Do pierwszej drużyny','yup','go',' data-v="'+id+'"')+btn('Zwolnij z akademii','yrel','bad',' data-v="'+id+'"')+'</div><p class="ss-mut">W pierwszej drużynie junior gra o skład z seniorami, a w meczach szybciej się rozwija.</p>';render()}
 function tieRow(t){var s=S();var g=X.tieAgg(t);var me=t.a===s.me||t.b===s.me;var res=t.l1?(t.k==='F'?t.l1[0]+':'+t.l1[1]:t.l1[0]+':'+t.l1[1]+(t.l2?' · '+t.l2[1]+':'+t.l2[0]+' (rewanż)':'')):'-';
  return '<div class="km-tie'+(me?' me':'')+'"><span class="'+(t.w===t.a?'w':'')+'">'+crest(t.a,'xs')+flagI(t.a)+esc(tn(t.a))+'</span><b>'+(t.l1?g[0]+':'+g[1]+(t.pens?' k':''):'-')+'</b><span class="'+(t.w===t.b?'w':'')+'">'+esc(tn(t.b))+flagI(t.b)+crest(t.b,'xs')+'</span><small>'+res+'</small></div>'}
@@ -477,7 +485,7 @@ var GI={tr:'❤ Zaufanie kibiców. Spada po porażkach, rośnie po wygranych.',b
 /* ---------- zdarzenia ---------- */
 root.addEventListener('click',function(e){if(Date.now()-noClick<300&&e.target.closest('[data-drag],[data-drop]'))return;var b=e.target.closest('[data-a]');if(!b||!root.contains(b))return;var a=b.getAttribute('data-a'),v=b.getAttribute('data-v');var s=S();
  if(a==='noop')return;
- if(a==='fire'){var r3=UI.MV&&UI.MV.r3d;if(r3&&r3.fire)r3.fire();b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');return}
+ if(a==='party'){partyOn();return}if(a==='partyX'){if(PT&&PT.p)PT.p.stop();else partyOff();return}
  if(a==='stageTap'){if(UI.MV&&UI.MV.V&&UI.MV.V.replay)UI.MV.V.skipReplay();return}
  if(a==='celX'){UI.cel=null;render();return}
  if(a==='euGo'){s.euNew=0;s.euSeen=1;UI.tab='trans';UI.mk.lg='EU';UI.mk.s='ovr';X.save();render();return}
@@ -534,7 +542,7 @@ root.addEventListener('click',function(e){if(Date.now()-noClick<300&&e.target.cl
  if(a==='buy'){var r2=X.tryBuy(+v,+b.getAttribute('data-m'));toast(r2.msg);if(r2.ok){UI.modal=null;s.xi=null;render()}else pinfo(+v);return}
  if(a==='offY'){var o=s.offers.filter(function(x){return x.id===+v})[0];if(o){var r3=X.sellTo(o);toast(r3.msg||'');s.offers=s.offers.filter(function(x){return x.id!==+v});X.save()}render();return}
  if(a==='offN'){var o2=s.offers.filter(function(x){return x.id===+v})[0];if(o2){var p2=P(o2.pid);if(p2&&!p2.tl)p2.mood=X.clamp(p2.mood+3,0,100)}s.offers=s.offers.filter(function(x){return x.id!==+v});X.save();toast('Oferta odrzucona');render();return}
- if(a==='mkl'){UI.mk.lg=v;render();return}if(a==='mkg'){UI.mk.g=v;render();return}if(a==='mkm'){UI.mk.max=+v;render();return}if(a==='mks'){UI.mk.s=v;render();return}
+ if(a==='mkl'){UI.mk.lg=v;render();return}if(a==='mkg'){UI.mk.g=v;UI.mk.lim=24;render();return}if(a==='tt'){UI.tt=v;render();return}if(a==='mkcan'){UI.mk.can=!UI.mk.can;UI.mk.lim=24;render();return}if(a==='mkup'){UI.mk.up=!UI.mk.up;UI.mk.lim=24;render();return}if(a==='mkmore'){UI.mk.lim=(UI.mk.lim||24)+30;var fq=app.querySelector('.lm-tb'),st0=fq?fq.scrollTop:0;render();fq=app.querySelector('.lm-tb');if(fq)fq.scrollTop=st0;return}if(a==='tlq'){var ptl=P(+v);ptl.tl=ptl.tl?0:1;X.save();var f3=app.querySelector('.lm-tb'),st3=f3?f3.scrollTop:0;render();f3=app.querySelector('.lm-tb');if(f3)f3.scrollTop=st3;return}if(a==='mkm'){UI.mk.max=+v;render();return}if(a==='mks'){UI.mk.s=v;render();return}
  if(a==='job'){X.takeJob(v);s.firedOffers=null;if(s.cal[s.ev]&&s.cal[s.ev].t==='END'){s.endDone=0;s.lastEnd=null;X.newSeason()}s.phase='hub';UI.tab='pulpit';X.save();toast('🤝 Witaj w drużynie '+tn(v)+'!');render();return}
  if(a==='newSeason'){s.endDone=0;s.lastEnd=null;X.newSeason();s.phase='hub';X.save();UI.mediaNew=1;render();return}
  if(a==='restart'||a==='newConf'){UI.confNew=0;try{localStorage.removeItem(X.KEY)}catch(x){}X.setS(null);UI.tab='pulpit';UI.newForm=0;render();return}
@@ -542,6 +550,7 @@ root.addEventListener('click',function(e){if(Date.now()-noClick<300&&e.target.cl
  if(a==='newAsk'){UI.confNew=1;render();return}if(a==='newNo'){UI.confNew=0;render();return}
 });
 root.addEventListener('input',function(e){var t=e.target;if(t.getAttribute('data-a')==='kq'){UI.kq=t.value;clearTimeout(UI.kT);UI.kT=setTimeout(function(){var pos=t.selectionStart;render();var n=app.querySelector('[data-a=kq]');if(n){n.focus();n.setSelectionRange(pos,pos)}},200);return}if(t.getAttribute('data-a')==='mkq'){UI.mk.q=t.value;clearTimeout(UI.qT);UI.qT=setTimeout(function(){var pos=t.selectionStart;render();var n=app.querySelector('[data-a=mkq]');if(n){n.focus();n.setSelectionRange(pos,pos)}},300)}});
+root.addEventListener('change',function(e){if(e.target.getAttribute('data-a')==='mksel'){UI.mk.s=e.target.value;UI.mk.lim=24;render()}});
 root.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.id==='ssName'){var b=app.querySelector('[data-a=new]');if(b)b.click()}});
 
 /* start */

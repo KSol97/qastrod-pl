@@ -1,7 +1,7 @@
 /* Liga Mikołaja: rzeźbione postacie (siatka + tekstury z wypalonymi detalami), ładowane tylko dla drużyn z meczu | qastrod.pl */
 (function(){
 'use strict';
-var me=document.currentScript||document.querySelector('script[src*="lm_chars.js"]');var BASE=(me?me.src.replace(/lm_chars\.js.*$/,''):'assets/')+'lm/',VER='?v=lm6';
+var me=document.currentScript||document.querySelector('script[src*="lm_chars.js"]');var BASE=(me?me.src.replace(/lm_chars\.js.*$/,''):'assets/')+'lm/',VER='?v=lm7';
 var RAW={},GEO={},MATS={},MAPS={},CROWD=null;
 function img(u,cb){var i=new Image();i.onload=function(){cb(i)};i.onerror=function(){cb(null)};i.src=BASE+u+VER}
 function one(code,cb){if(RAW[code]){cb();return}var r={},n=5;function ok(){if(--n===0){if(r.bin&&r.a)RAW[code]=r;cb()}}
@@ -53,19 +53,31 @@ function faceZ(code,y,w){var p=geo(code).attributes.position.array,z=.1;for(var 
 function costume(race,team,B,mob){var T3=window.THREE;if(!RAW[team]||!RAW[race])return;var by=1.07;
  function put(m,x,y,z){m.position.set(x,y-by,z);m.castShadow=true;B.head.add(m);return m}
  /* góra: czapka, poroże, czub, uszka */
- var top=new T3.Mesh(part(team),material(team,'',null,mob,0));top.castShadow=true;var own=TOPY[race],s=team==='BAL'||team==='PIN'?1.10:team==='ELF'?1.14:1.05,low=race==='PIE'||race==='SOW'||race==='NIE'||race==='REN'||race==='ZRZ'||race==='ELF',dy=race==='BAL'?.24:race==='PIN'?.12:race==='ELF'?.20:race==='ZRZ'?.09:race==='PIE'?.08:.03;
+ var top=new T3.Mesh(part(team),material(team,'',null,mob,0));top.castShadow=true;var own=TOPY[race],s=team==='BAL'||team==='PIN'?1.18:team==='ELF'?1.20:1.16,low=race==='PIE'||race==='SOW'||race==='NIE'||race==='REN'||race==='ZRZ'||race==='ELF',dy=race==='BAL'?.24:race==='PIN'?.12:race==='ELF'?.20:race==='ZRZ'?.09:race==='PIE'?.08:.03;
  top.scale.set(s,s,s);top.position.set(0,CUTY[team]+dy-by-CUTY[team]*s,0);B.head.add(top);
  if(team==='REN'||team==='NIE'||team==='SOW'||team==='ZRZ'){var bd=new T3.Mesh(new T3.TorusGeometry(.262,.017,8,32,Math.PI),xmat('kb'+team,{color:team==='ZRZ'?0x1a1a1e:0xc3122b,roughness:.6}));put(bd,0,1.36,-.02)}
  function gum(y){var g=put(new T3.Mesh(new T3.TorusGeometry(.262,.0065,6,40),xmat('gum',{color:0xf5f5f5,roughness:.7})),0,y+.03,-.02);g.rotation.x=Math.PI/2+.12;g.scale.set(1,.98,1)}
  var NY={REN:1.235,ELF:1.235,PIN:1.215,BAL:1.245,PIE:1.25,NIE:1.245,SOW:1.24,ZRZ:1.215}[race],z=faceZ(race,NY,.05),m;
- if(team==='REN'){put(new T3.Mesh(new T3.SphereGeometry(.078,20,16),xmat('kn',{color:0xf0121f,roughness:.12})),0,NY,z+.035);gum(NY)}
- if(team==='BAL'){m=put(new T3.Mesh(new T3.ConeGeometry(.052,.30,14),xmat('km',{color:0xff7a12,roughness:.55})),0,NY,z+.12);m.rotation.x=Math.PI/2;gum(NY)}
- if(team==='PIN'||team==='SOW'){m=put(new T3.Mesh(new T3.ConeGeometry(team==='PIN'?.085:.06,team==='PIN'?.2:.15,team==='PIN'?20:4),xmat('kd',{color:0xffa21f,roughness:.35})),0,NY-.005,z+.06);m.rotation.x=Math.PI/2+(team==='SOW'?.5:0);m.scale.z=.6;gum(NY)}
+ if(team==='REN'){put(new T3.Mesh(new T3.SphereGeometry(.105,20,16),xmat('kn',{color:0xf0121f,roughness:.12})),0,NY,z+.035);gum(NY)}
+ if(team==='BAL'){m=put(new T3.Mesh(new T3.ConeGeometry(.068,.42,14),xmat('km',{color:0xff7a12,roughness:.55})),0,NY,z+.17);m.rotation.x=Math.PI/2;gum(NY)}
+ if(team==='PIN'||team==='SOW'){m=put(new T3.Mesh(new T3.ConeGeometry(team==='PIN'?.115:.085,team==='PIN'?.27:.2,team==='PIN'?20:4),xmat('kd',{color:0xffa21f,roughness:.35})),0,NY-.005,z+.08);m.rotation.x=Math.PI/2+(team==='SOW'?.5:0);m.scale.z=.6;gum(NY)}
  if(team==='SOW'){var e=EYE[race];[-1,1].forEach(function(q){put(new T3.Mesh(new T3.TorusGeometry(e[3]*1.12,.024,10,30),xmat('kg',{color:0xffc21f,roughness:.3})),q*(e[0]+.012),e[1],e[2]+.012).rotation.y=q*.2})}
- if(team==='ZRZ'){[-1,1].forEach(function(q){m=put(new T3.Mesh(new T3.ConeGeometry(.026,.13,10),xmat('kk',{color:0xfff3d2,roughness:.3})),q*.085,1.135,faceZ(race,1.13,.12)+.015);m.rotation.set(.12,0,q*-.12);m=put(new T3.Mesh(new T3.SphereGeometry(.115,16,12),xmat('ku',{color:0x8a6bd1,roughness:.6})),q*.325,1.27,-.03);m.scale.set(1,.8,.32);m.rotation.z=q*.25});gum(1.27)}
- if(team==='ELF'){[-1,1].forEach(function(q){m=put(new T3.Mesh(new T3.ConeGeometry(.062,.27,14),xmat('ke',{color:0xf7c39e,roughness:.6})),q*.36,1.31,-.03);m.rotation.z=q*-1.05;m.scale.z=.5});gum(1.27)}
- if(team==='NIE'){m=put(new T3.Mesh(new T3.SphereGeometry(.1,18,14),xmat('kf',{color:0xf6f9ff,roughness:.9})),0,NY-.02,z+.02);m.scale.set(1.1,.8,.75);m=put(new T3.Mesh(new T3.SphereGeometry(.042,14,10),xmat('kh',{color:0x101116,roughness:.15})),0,NY+.03,z+.095);m.scale.y=.75;gum(NY)}
- if(team==='PIE'){[-1,1].forEach(function(q){put(new T3.Mesh(new T3.SphereGeometry(.036,14,10),xmat('kc',{color:0xe0152c,roughness:.12})),q*.165,NY-.02,faceZ(race,NY-.02,.2)*.82)});put(new T3.Mesh(new T3.SphereGeometry(.036,14,10),xmat('kz',{color:0x1f9a47,roughness:.12})),0,NY+.02,z+.01);gum(NY)}}
+ if(team==='ZRZ'){[-1,1].forEach(function(q){m=put(new T3.Mesh(new T3.ConeGeometry(.036,.19,10),xmat('kk',{color:0xfff3d2,roughness:.3})),q*.085,1.15,faceZ(race,1.13,.12)+.015);m.rotation.set(.12,0,q*-.12);m=put(new T3.Mesh(new T3.SphereGeometry(.15,16,12),xmat('ku',{color:0x8a6bd1,roughness:.6})),q*.325,1.27,-.03);m.scale.set(1,.8,.32);m.rotation.z=q*.25});gum(1.27)}
+ if(team==='ELF'){[-1,1].forEach(function(q){m=put(new T3.Mesh(new T3.ConeGeometry(.082,.38,14),xmat('ke',{color:0xf7c39e,roughness:.6})),q*.39,1.33,-.03);m.rotation.z=q*-1.05;m.scale.z=.5});gum(1.27)}
+ if(team==='NIE'){m=put(new T3.Mesh(new T3.SphereGeometry(.125,18,14),xmat('kf',{color:0xf6f9ff,roughness:.9})),0,NY-.02,z+.02);m.scale.set(1.1,.8,.75);m=put(new T3.Mesh(new T3.SphereGeometry(.042,14,10),xmat('kh',{color:0x101116,roughness:.15})),0,NY+.035,z+.115);m.scale.y=.75;gum(NY)}
+ if(team==='PIE'){[-1,1].forEach(function(q){put(new T3.Mesh(new T3.SphereGeometry(.052,14,10),xmat('kc',{color:0xe0152c,roughness:.12})),q*.165,NY-.02,faceZ(race,NY-.02,.2)*.82)});put(new T3.Mesh(new T3.SphereGeometry(.052,14,10),xmat('kz',{color:0x1f9a47,roughness:.12})),0,NY+.02,z+.01);gum(NY)}}
+/* herb i sponsor: naszywka dopasowana do klatki piersiowej */
+var BDT={};function badgeTex(team,ink){var k=team+ink;if(BDT[k])return BDT[k];var T3=window.THREE,c=document.createElement('canvas');c.width=c.height=512;var x=c.getContext('2d');function draw(im){x.clearRect(0,0,512,512);x.font='400 98px Anton,Impact,Arial';x.textAlign='center';x.textBaseline='middle';x.fillStyle=ink;x.fillText('QASTROD.PL',256,342);var X_=team==='BAL'?125:387,Y_=team==='ELF'?165:125;x.fillStyle='#ffd36a';x.beginPath();x.arc(X_,Y_,62,0,7);x.fill();x.fillStyle='#17306e';x.beginPath();x.arc(X_,Y_,55,0,7);x.fill();if(im){x.save();x.beginPath();x.arc(X_,Y_,58,0,7);x.clip();x.drawImage(im,X_-56,Y_-59,112,112);x.restore()}}
+ draw();var t=new T3.CanvasTexture(c);t.encoding=T3.sRGBEncoding;t.anisotropy=8;var i=new Image();i.onload=function(){draw(i);t.needsUpdate=true};i.src=BASE+'face_'+team+'.webp'+VER;return BDT[k]=t}
+function badge(code,v,team,ink,sk){var T3=window.THREE,gk=code+'^'+(v||0),g=GEO[gk];if(!g){var o=geoV(code,v||0),p=o.attributes.position,nr=o.attributes.normal,ix=o.index.array,out=[],uv=new Float32Array(p.count*2);for(var i=0;i<p.count;i++){uv[i*2]=p.getX(i)/.33+.5;uv[i*2+1]=(p.getY(i)-.655)/.29}
+  function ok(q){return ax(p.getX(q))<.2&&p.getY(q)>.6&&p.getY(q)<.99&&p.getZ(q)>.01&&nr.getZ(q)>.05}for(i=0;i<ix.length;i+=3)if(ok(ix[i])&&ok(ix[i+1])&&ok(ix[i+2]))out.push(ix[i],ix[i+1],ix[i+2]);
+  g=new T3.BufferGeometry();['position','normal','skinIndex','skinWeight'].forEach(function(n){g.setAttribute(n,o.attributes[n])});g.setAttribute('uv',new T3.BufferAttribute(uv,2));g.setIndex(out);GEO[gk]=g}
+ var mk='bd'+team+ink;if(!XM[mk])XM[mk]=new T3.MeshStandardMaterial({map:badgeTex(team,ink),transparent:true,depthWrite:false,roughness:.75,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-8});var m=new T3.SkinnedMesh(g,XM[mk]);m.frustumCulled=false;if(sk)m.bind(sk,new T3.Matrix4());return m}
+/* kombinezon: ręce i nogi w barwach udawanej postaci, głowa zostaje własna */
+var SUIT={REN:'#a5632f',ELF:'#1f9a47',PIN:'#26345c',BAL:'#f6faff',PIE:'#cf8240',NIE:'#dcebfa',SOW:'#e6e2f6',ZRZ:'#8f6be0'};
+function suit(race,team,key,kit,mob){var k='suit'+race+team+key+(mob?'m':'');if(MATS[k])return MATS[k];var T3=window.THREE,b=material(race,key,kit,mob,0),m=new T3.MeshStandardMaterial({map:b.map,normalMap:b.normalMap,normalScale:b.normalScale,roughnessMap:b.roughnessMap,roughness:1,metalness:0,envMapIntensity:.55}),col=new T3.Color(SUIT[team]).convertSRGBToLinear();
+ m.onBeforeCompile=function(s){s.uniforms.lmK={value:RAW[race].mt};s.uniforms.lmS={value:col};s.vertexShader='varying float vLY;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvLY=position.y;');s.fragmentShader='uniform sampler2D lmK;uniform vec3 lmS;varying float vLY;\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nvec3 lk=texture2D(lmK,vUv).rgb;float lw=(1.-smoothstep(.1,.5,lk.r+lk.g+lk.b))*smoothstep(.125,.15,vLY)*(1.-smoothstep(.985,1.01,vLY));float ll=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=mix(diffuseColor.rgb,lmS*(.62+.5*clamp(ll*1.6,0.,1.)),lw);')
+   .replace('#include <output_fragment>','float lmR=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.6);outgoingLight+=lmR*(diffuseColor.rgb*.75+vec3(.05,.07,.12))*vec3(.75,.9,1.25)*.62;\n#include <output_fragment>')};m.customProgramCacheKey=function(){return 'lmsuit'};return MATS[k]=m}
 function geo(code){if(GEO[code])return GEO[code];var T3=window.THREE,b=RAW[code].bin,h=new Uint32Array(b,0,2),n=h[0],m=h[1],o=8;
  function sl(C,len,sz){var a=new C(b.slice(o,o+len*sz));o+=len*sz;return a}
  var p=sl(Int16Array,n*3,2),u=sl(Uint16Array,n*2,2),ix=sl(Uint16Array,m,2),nr=sl(Int8Array,n*3,1),si=sl(Uint8Array,n*4,1),sw=sl(Uint8Array,n*4,1);var P=new Float32Array(n*3),N=new Float32Array(n*3),W=new Float32Array(n*4);
@@ -86,5 +98,5 @@ function material(code,key,kit,mob,v){var k0=code+key+(mob?'m':''),k=k0+'#'+(v||
   A.x.putImageData(A.d,0,0);map=tex(A.c,1,mob)}else map=tex(r.a,1,mob);
  MAPS[k0]=map;if(!r.nt){r.nt=tex(r.n,0,mob);r.rt=tex(r.r,0,mob);r.mt=tex(r.m,0,mob)}
  return MATS[k]=toon(new T3.MeshStandardMaterial({map:map,normalMap:r.nt,normalScale:new T3.Vector2(1.15,1.15),roughnessMap:r.rt,roughness:1,metalness:0,envMapIntensity:.55}),code==='TREE'?.25:.62,look,code,r.mt)}
-window.LMCH={load:load,costume:costume,lookOf:function(id){return (id*7+(id/5|0)*3+1)%5},nLook:nLook,geoV:geoV,extras:extras,toon:toon,has:function(c){return !!RAW[c]},geo:geo,material:material,crowd:function(){return CROWD},reset:function(){GEO={};MATS={};MAPS={};KNIT={};XM={};for(var c in RAW){RAW[c].nt=null}}};
+window.LMCH={load:load,badge:badge,suit:suit,costume:costume,lookOf:function(id){return (id*7+(id/5|0)*3+1)%5},nLook:nLook,geoV:geoV,extras:extras,toon:toon,has:function(c){return !!RAW[c]},geo:geo,material:material,crowd:function(){return CROWD},reset:function(){GEO={};MATS={};MAPS={};KNIT={};XM={};BDT={};for(var c in RAW){RAW[c].nt=null}}};
 })();
