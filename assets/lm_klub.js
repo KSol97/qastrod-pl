@@ -57,6 +57,7 @@ function age(p){return S.y-p.by}
 function isF(c){return !!(TEAMS[c]&&TEAMS[c].f)}
 function isY(c){return typeof c==='string'&&c.length===4&&c.charAt(0)==='Y'}
 function plist(){var a=[];for(var id in S.pl){var p=S.pl[id];if(!p.ret)a.push(p)}return a}
+var ORG=null;function raceOf(p){var r=p.or;if(!r){if(!ORG){ORG={};D.pl.split('\n').forEach(function(l){var f=l.split('|');ORG[f[1]]=f[0]})}r=p.or=ORG[p.n]||p.cl}r=String(r);if(!TEAMS[r]&&r.charAt(0)==='Y')r=r.slice(1);return TEAMS[r]?r:p.cl}
 function squadOf(c){var a=[];for(var id in S.pl){var p=S.pl[id];if(!p.ret&&p.cl===c)a.push(p)}return a}
 function mySquad(){return squadOf(S.me)}
 function myYouth(){return squadOf('Y'+S.me)}
@@ -65,7 +66,7 @@ function lgOf(c){if(isF(c))return 'EU';for(var k in S.lg)if(S.lg[k].indexOf(c)>=
 function ftier(c){var s=teamStr(c);return s>=82?6:s>=76?5:s>=70?4:3}
 function lvlOf(c){if(isF(c))return ftier(c);if(isY(c))return 0;return LVL[lgOf(c)]}
 function bud(c){return S.bud[c]||0}
-function mkPlayer(o){var p={id:S.nid++,n:o.n,pos:o.pos,by:o.by,cl:o.cl,ovr:o.ovr,pot:Math.max(o.pot,o.ovr),form:Math.round(gauss()*1.1),mins:.7,inj:0,ret:0,cs:{a:0,g:0,r:0,n:0},caps:0,g:0,mood:60,yt:o.yt||0,tl:0,lock:0};S.pl[p.id]=p;return p}
+function mkPlayer(o){var p={id:S.nid++,n:o.n,pos:o.pos,by:o.by,cl:o.cl,or:o.cl,ovr:o.ovr,pot:Math.max(o.pot,o.ovr),form:Math.round(gauss()*1.1),mins:.7,inj:0,ret:0,cs:{a:0,g:0,r:0,n:0},caps:0,g:0,mood:60,yt:o.yt||0,tl:0,lock:0};S.pl[p.id]=p;return p}
 function genName(){return pick(FN).charAt(0)+'. '+pick(LN)}
 var INIT='ABCDEFGHIJKLMNOPRSTVW';
 function genFName(np){var pools=DE.pools||{};var pool=Math.random()<.62&&pools[np]?pools[np]:pools[pick(['br','af','ar','es','fr','pt','sl','nl'])]||LN;return INIT.charAt(ri(0,INIT.length-1))+'. '+pick(pool)}
@@ -506,7 +507,7 @@ function shirtNo(id){if(!S)return 1;S.nums=S.nums||{};var sq=mySquad().map(funct
 window.SS={S:function(){return S},newGame:newGame,P:P,plist:plist,age:age,autoXI:autoXI,eff:eff,teamStr:teamStr,myStr:myStr,clubStr:clubStr,
  table:table,tableOf:tableOf,posOf:posOf,lam:lam,simQuick:simQuick,addNews:addNews,media:media,ach:ach,unlockSong:unlockSong,
  rnd:rnd,ri:ri,pick:pick,clamp:clamp,shuffle:shuffle,gauss:gauss,poisson:poisson,esc:esc,wpick:wpick,sur:sur,money:money,MONTHS:MONTHS,TEAMS:TEAMS,CLUBS:CLUBS,FCL:FCL,FORM:FORM,fit:fit,LINE:LINE,
- POSG:POSG,POSN:POSN,SONGS:SONGS,ACH:ACH,LG:LG,LVL:LVL,CUPR:CUPR,EUC:EUC,EUR:EUR,save:save,load:load,tn:tn,lgOf:lgOf,bud:bud,squadOf:squadOf,mySquad:mySquad,myYouth:myYouth,isF:isF,isY:isY,
+ POSG:POSG,POSN:POSN,SONGS:SONGS,ACH:ACH,LG:LG,LVL:LVL,CUPR:CUPR,EUC:EUC,EUR:EUR,save:save,load:load,tn:tn,lgOf:lgOf,bud:bud,squadOf:squadOf,raceOf:raceOf,mySquad:mySquad,myYouth:myYouth,isF:isF,isY:isY,
  value:value,askPrice:askPrice,willing:willing,winOpen:winOpen,euWin:euWin,canBuy:canBuy,winName:winName,winId:winId,tryBuy:tryBuy,sellTo:sellTo,quickSale:quickSale,rankIn:rankIn,
  nextMatch:nextMatch,recordMine:recordMine,finishEvent:finishEvent,evLabel:evLabel,endSeason:endSeason,newSeason:newSeason,takeJob:takeJob,setGoal:setGoal,refreshStr:refreshStr,
  statMatch:statMatch,playRestNow:playRestNow,euStatus:euStatus,lpTable:lpTable,euTiesNow:euTiesNow,inCL:inCL,ytable:ytable,youthStr:youthStr,promoteYouth:promoteYouth,demoteYouth:demoteYouth,releaseYouth:releaseYouth,tieAgg:tieAgg,
