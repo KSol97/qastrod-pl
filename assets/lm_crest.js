@@ -29,7 +29,7 @@ function svg(code,t){if(cache[code])return cache[code];
  var B=(document.querySelector('script[src*="lm_crest.js"]')||{src:'/assets/'}).src.replace(/lm_crest\.js.*$/,'');
  var s='<svg viewBox="-2 -2 104 112" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="g'+id+'" cx="50%" cy="35%" r="70%"><stop offset="0" stop-color="#ffffff" stop-opacity=".38"/><stop offset="1" stop-color="#000014" stop-opacity=".45"/></radialGradient><clipPath id="'+id+'"><path d="M-2 -2H102V60C102 88 80 101 50 101C20 101 -2 88 -2 60Z"/></clipPath></defs>'+
   '<circle cx="50" cy="55" r="48" fill="'+c2+'"/><circle cx="50" cy="55" r="43.5" fill="'+c0+'"/><circle cx="50" cy="55" r="43.5" fill="url(#g'+id+')"/>'+flake(20,34,5,'#fff',1.4)+flake(82,42,4,'#fff',1.2)+flake(78,24,3,'#fff',1)+
-  '<image href="'+B+'lm/face_'+code+'.webp?v=lm4" x="-3" y="-3" width="106" height="106" clip-path="url(#'+id+')"/><path d="M4 66A47 47 0 0 0 96 66" fill="none" stroke="'+c2+'" stroke-width="5"/></svg>';
+  '<image href="'+B+'lm/face_'+code+'.webp?v=lm5" x="-3" y="-3" width="106" height="106" clip-path="url(#'+id+')"/><path d="M4 66A47 47 0 0 0 96 66" fill="none" stroke="'+c2+'" stroke-width="5"/></svg>';
  cache[code]=s;return s}
 window.KMCREST=svg;
 })();
