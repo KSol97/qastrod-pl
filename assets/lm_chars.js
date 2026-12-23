@@ -1,7 +1,7 @@
 /* Liga Mikołaja: rzeźbione postacie (siatka + tekstury z wypalonymi detalami), ładowane tylko dla drużyn z meczu | qastrod.pl */
 (function(){
 'use strict';
-var me=document.currentScript||document.querySelector('script[src*="lm_chars.js"]');var BASE=(me?me.src.replace(/lm_chars\.js.*$/,''):'assets/')+'lm/',VER='?v=lm7';
+var me=document.currentScript||document.querySelector('script[src*="lm_chars.js"]');var BASE=(me?me.src.replace(/lm_chars\.js.*$/,''):'assets/')+'lm/',VER='?v=lm8';
 var RAW={},GEO={},MATS={},MAPS={},CROWD=null;
 function img(u,cb){var i=new Image();i.onload=function(){cb(i)};i.onerror=function(){cb(null)};i.src=BASE+u+VER}
 function one(code,cb){if(RAW[code]){cb();return}var r={},n=5;function ok(){if(--n===0){if(r.bin&&r.a)RAW[code]=r;cb()}}
@@ -68,7 +68,7 @@ function costume(race,team,B,mob){var T3=window.THREE;if(!RAW[team]||!RAW[race])
  if(team==='PIE'){[-1,1].forEach(function(q){put(new T3.Mesh(new T3.SphereGeometry(.052,14,10),xmat('kc',{color:0xe0152c,roughness:.12})),q*.165,NY-.02,faceZ(race,NY-.02,.2)*.82)});put(new T3.Mesh(new T3.SphereGeometry(.052,14,10),xmat('kz',{color:0x1f9a47,roughness:.12})),0,NY+.02,z+.01);gum(NY)}}
 /* herb i sponsor: naszywka dopasowana do klatki piersiowej */
 var BDT={};function badgeTex(team,ink){var k=team+ink;if(BDT[k])return BDT[k];var T3=window.THREE,c=document.createElement('canvas');c.width=c.height=512;var x=c.getContext('2d');function draw(im){x.clearRect(0,0,512,512);x.font='400 98px Anton,Impact,Arial';x.textAlign='center';x.textBaseline='middle';x.fillStyle=ink;x.fillText('QASTROD.PL',256,342);var X_=team==='BAL'?125:387,Y_=team==='ELF'?165:125;x.fillStyle='#ffd36a';x.beginPath();x.arc(X_,Y_,62,0,7);x.fill();x.fillStyle='#17306e';x.beginPath();x.arc(X_,Y_,55,0,7);x.fill();if(im){x.save();x.beginPath();x.arc(X_,Y_,58,0,7);x.clip();x.drawImage(im,X_-56,Y_-59,112,112);x.restore()}}
- draw();var t=new T3.CanvasTexture(c);t.encoding=T3.sRGBEncoding;t.anisotropy=8;var i=new Image();i.onload=function(){draw(i);t.needsUpdate=true};i.src=BASE+'face_'+team+'.webp'+VER;return BDT[k]=t}
+ draw();var t=new T3.CanvasTexture(c);t.encoding=T3.sRGBEncoding;t.anisotropy=8;if(team.charAt(0)==='Q'){x.clearRect(0,0,512,512);x.font='400 300px Anton,Impact,Arial';x.lineWidth=16;x.strokeStyle='#fff';x.strokeText('Q',256,215);x.fillStyle=ink;x.fillText('Q',256,215);t.needsUpdate=true;return BDT[k]=t}var i=new Image();i.onload=function(){draw(i);t.needsUpdate=true};i.src=BASE+'face_'+team+'.webp'+VER;return BDT[k]=t}
 function badge(code,v,team,ink,sk){var T3=window.THREE,gk=code+'^'+(v||0),g=GEO[gk];if(!g){var o=geoV(code,v||0),p=o.attributes.position,nr=o.attributes.normal,ix=o.index.array,out=[],uv=new Float32Array(p.count*2);for(var i=0;i<p.count;i++){uv[i*2]=p.getX(i)/.33+.5;uv[i*2+1]=(p.getY(i)-.655)/.29}
   function ok(q){return ax(p.getX(q))<.2&&p.getY(q)>.6&&p.getY(q)<.99&&p.getZ(q)>.01&&nr.getZ(q)>.05}for(i=0;i<ix.length;i+=3)if(ok(ix[i])&&ok(ix[i+1])&&ok(ix[i+2]))out.push(ix[i],ix[i+1],ix[i+2]);
   g=new T3.BufferGeometry();['position','normal','skinIndex','skinWeight'].forEach(function(n){g.setAttribute(n,o.attributes[n])});g.setAttribute('uv',new T3.BufferAttribute(uv,2));g.setIndex(out);GEO[gk]=g}
@@ -98,5 +98,10 @@ function material(code,key,kit,mob,v){var k0=code+key+(mob?'m':''),k=k0+'#'+(v||
   A.x.putImageData(A.d,0,0);map=tex(A.c,1,mob)}else map=tex(r.a,1,mob);
  MAPS[k0]=map;if(!r.nt){r.nt=tex(r.n,0,mob);r.rt=tex(r.r,0,mob);r.mt=tex(r.m,0,mob)}
  return MATS[k]=toon(new T3.MeshStandardMaterial({map:map,normalMap:r.nt,normalScale:new T3.Vector2(1.15,1.15),roughnessMap:r.rt,roughness:1,metalness:0,envMapIntensity:.55}),code==='TREE'?.25:.62,look,code,r.mt)}
-window.LMCH={load:load,badge:badge,suit:suit,costume:costume,lookOf:function(id){return (id*7+(id/5|0)*3+1)%5},nLook:nLook,geoV:geoV,extras:extras,toon:toon,has:function(c){return !!RAW[c]},geo:geo,material:material,crowd:function(){return CROWD},reset:function(){GEO={};MATS={};MAPS={};KNIT={};XM={};BDT={};for(var c in RAW){RAW[c].nt=null}}};
+/* bez koszulki: strój z tułowia znika, zostaje własne futro albo skóra */
+var SKIN={REN:'#a5632f',ELF:'#f5bf98',PIN:'#f3efe6',BAL:'#f6faff',PIE:'#cf8240',NIE:'#e6eff9',SOW:'#efeaf6',ZRZ:'#6fb04a'};
+function bare(code,key,kit,mob){var k='bare'+code+key+(mob?'m':'');if(MATS[k])return MATS[k];var T3=window.THREE,b=material(code,key,kit,mob,0),m=new T3.MeshStandardMaterial({map:b.map,normalMap:b.normalMap,normalScale:b.normalScale,roughnessMap:b.roughnessMap,roughness:1,metalness:0,envMapIntensity:.55}),col=new T3.Color(SKIN[code]).convertSRGBToLinear();
+ m.onBeforeCompile=function(s){s.uniforms.lmK={value:RAW[code].mt};s.uniforms.lmS={value:col};s.vertexShader='varying vec3 vLP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvLP=position;');s.fragmentShader='uniform sampler2D lmK;uniform vec3 lmS;varying vec3 vLP;\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nvec3 lk=texture2D(lmK,vUv).rgb;float lw=smoothstep(.05,.3,lk.r+lk.g)*step(lk.b,.4)*smoothstep(.50,.53,vLP.y);float nv=1.-smoothstep(.012,.022,length(vLP.xy-vec2(0.,.625)))*1.;nv*=step(0.,vLP.z);diffuseColor.rgb=mix(diffuseColor.rgb,lmS*(1.-.65*nv),lw);')
+   .replace('#include <output_fragment>','float lmR=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.6);outgoingLight+=lmR*(diffuseColor.rgb*.75+vec3(.05,.07,.12))*vec3(.75,.9,1.25)*.62;\n#include <output_fragment>')};m.customProgramCacheKey=function(){return 'lmbare'};return MATS[k]=m}
+window.LMCH={bare:bare,load:load,badge:badge,suit:suit,costume:costume,lookOf:function(id){return (id*7+(id/5|0)*3+1)%5},nLook:nLook,geoV:geoV,extras:extras,toon:toon,has:function(c){return !!RAW[c]},geo:geo,material:material,crowd:function(){return CROWD},reset:function(){GEO={};MATS={};MAPS={};KNIT={};XM={};BDT={};for(var c in RAW){RAW[c].nt=null}}};
 })();
