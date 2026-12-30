@@ -33,6 +33,7 @@ var PAT=['build','build','build','build','counter','counter','counter','solo','s
 function simPeriod(M,from,to,frac){
  if(to<from)return M;
  var s=S(),tac=s.tac;var R=lineRatings(M.xi,tac),O=oppRatings(M.opp,M.oform);
+ if(M.tk&&from>45){R.att+=M.tk[0];R.def+=M.tk[1]}
  var home=M.neutral?0:(M.home?1:-1);
  var lp=X.lam(R.att,O.def,home>0)*R.vol*frac,lo=X.lam(O.att,R.def,home<0)*R.vol*frac;
  M.pos.push({from:from,to:to,v:clamp(Math.round(50+((R.att+R.def)/2-(O.att+O.def)/2)*1.1+(s.tac.tempo-50)*.04-(s.tac.ment<35?6:0)),28,72)});

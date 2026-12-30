@@ -30,7 +30,7 @@ document.addEventListener('fullscreenchange',function(){if(!document.fullscreenE
 /* ---------- szkielet ---------- */
 var TABS=[['pulpit','⚽','Pulpit'],['kadra','👥','Piłkarze'],['rozgr','🏆','Tabele'],['media','📰','Media'],['gab','💼','Gabinet']];
 function gauge(k,ic,l,v){return '<button class="ss-g '+k+'" data-a="ginfo" data-v="'+k+'" style="--v:'+Math.round(v)+'"><i>'+ic+'</i><b>'+Math.round(v)+'</b><em>'+l+'</em></button>'}
-function fsBtn(){return '<button class="ss-fs" data-a="full">'+(UI.full?'✕ <span>Zamknij pełny ekran</span>':'⛶ <span>Pełny ekran</span>')+'</button>'}
+function fsBtn(){return (window.SFX?SFX.btn():'')+'<button class="ss-fs" data-a="full">'+(UI.full?'✕ <span>Zamknij pełny ekran</span>':'⛶ <span>Pełny ekran</span>')+'</button>'}
 function header(){var s=S();
  return '<header class="ss-hd"><div class="ss-me">'+flag('POL','md')+'<div><b>'+esc(s.name)+'</b><small>'+dateStr()+'</small></div></div>'+
  '<div class="ss-gs">'+gauge('tr','❤','Kibice',s.trust)+gauge('pr','📰','Presja',s.press)+gauge('mo','💪','Szatnia',s.morale)+'<button class="ss-g rk" data-a="ginfo" data-v="rk"><i>🌍</i><b>'+X.polRank()+'.</b><em>Ranking</em></button></div>'+
@@ -45,7 +45,7 @@ function render(){var s=S();if(s)norm(s);
  var scr=UI.tab==='pulpit'?pulpit():UI.tab==='kadra'?dbView():UI.tab==='rozgr'?compView():UI.tab==='media'?mediaView():gabView();
  app.className='ss-app';PROUI.bg(root,UI.tab==='pulpit'?(UI.between&&s.phase==='hub'?'news':s.phase==='post'&&UI.post?UI.post.res:s.phase):UI.tab);
  var key=UI.tab+':'+s.phase+':'+(UI.between?1:0);var na=UI.lastKey===key?' noanim':'';UI.lastKey=key;
- app.innerHTML=header()+'<div class="ss-body">'+nav()+'<main class="ss-scr k-'+(UI.tab==='pulpit'?(UI.between&&s.phase==='hub'?'news':s.phase):UI.tab)+na+'">'+scr+'</main></div>'+(UI.modal?'<div class="ss-modal" data-a="mclose"><div class="ss-mbox" data-a="noop">'+UI.modal+'</div></div>':'');
+ app.innerHTML=header()+'<div class="ss-body">'+nav()+'<main class="ss-scr k-'+(UI.tab==='pulpit'?(UI.between&&s.phase==='hub'?'news':s.phase):UI.tab)+na+'">'+scr+'</main></div>'+(UI.tab==='pulpit'?PROQ.level(s,'m',pqR()):'')+(UI.modal?'<div class="ss-modal" data-a="mclose"><div class="ss-mbox" data-a="noop">'+UI.modal+'</div></div>':'');
  if(s.newAch&&s.newAch.length){toast('🏆 Osiągnięcie: '+s.newAch.join(', '));s.newAch=[];X.save()}}
 
 function startScreen(){var has=X.load();var form=!has||UI.newForm;
@@ -61,18 +61,23 @@ function stepline(){var s=S(),ph=s.phase==='wrap'?'post':s.phase;var k=STEPS.map
  return '<div class="ss-stp">'+STEPS.map(function(x,i){return '<i class="'+(i<k?'d':i===k?'o':'')+'"></i>'}).join('')+'<span>'+(STEPS[k]?STEPS[k][1]:'')+(w&&w.matches.length>1&&k>=3&&s.phase!=='wrap'?' · mecz '+(w.mi+1)+'/'+w.matches.length:'')+'</span></div>'}
 function pulpit(){var ph=S().phase;if(ph==='hub'&&UI.between)return betweenView();var b=ph==='callup'?callup():ph==='press'?pressView():ph==='pre'?pre():ph==='post'?post():ph==='wrap'?wrap():hub();return stepline()+b}
 function bigVs(m){var sd=sides(m),t=T[m.opp];
- return '<div class="ss-vs"><div class="ss-vt">'+PROUI.star(sd[0],'l')+flag(sd[0],'xl')+'<b>'+esc(tn(sd[0]))+'</b></div><div class="ss-vm"><em>VS</em><small>'+esc(venue(m))+'</small></div><div class="ss-vt">'+PROUI.star(sd[1],'r')+flag(sd[1],'xl')+'<b>'+esc(tn(sd[1]))+'</b></div></div>'+
+ return '<div class="ss-vs"><div class="ss-vt">'+PROUI.star(sd[0],'l')+flag(sd[0],'xl')+'<b>'+esc(tn(sd[0]))+'</b></div><div class="ss-vm"><em>VS</em><small>'+esc(venue(m))+'</small></div><div class="ss-vt">'+PROUI.star(sd[1],'r',sd[0])+flag(sd[1],'xl')+'<b>'+esc(tn(sd[1]))+'</b></div></div>'+
  '<p class="ss-opp"><span>Siła rywala <b>'+Math.round(X.teamStr(m.opp))+'</b></span>'+(t&&t.stars&&t.stars.length?'<span>Gwiazda <b>'+esc(sur(t.stars[0]))+'</b></span>':'')+'</p>'}
 function midVs(m){var sd=sides(m);var r=m.res?'<b class="ss-rs r'+m.res+'">'+((m.home||m.neutral)?m.gP+':'+m.gO:m.gO+':'+m.gP)+'</b>':'<em>vs</em>';
  return '<div class="ss-mv">'+flag(sd[0],mob()?'md':'lg')+'<b>'+esc(tn(sd[0]))+'</b>'+r+'<b>'+esc(tn(sd[1]))+'</b>'+flag(sd[1],mob()?'md':'lg')+'<small>'+esc(venue(m))+'</small></div>'}
 function topHead(){var s=S();var m=s.media&&s.media[0];if(m)return m.t;var n=s.news&&s.news[0];return n?n.t:''}
+function pqC(M,m){return{w:M.res==='W',d:M.res==='D',l:M.res==='L',gf:M.gP,ga:M.gO,quick:!!M.quick,away:!m.home&&!m.neutral,strong:pqGap(M)>=1,mvp:Math.max.apply(null,M.used.map(function(i){return M.rt[i]||0})),talk:!!M.tkid,subs:M.subs||0}}
+function pqDo(M,m){if(!M.pqR){M.pqR=PROQ.after(S(),'m',pqC(M,m),PROQ.xpM(M,M.quick));X.save()}return PROQ.report(M.pqR,'m',PROQ.tipM(M,pqGap(M)))}
+function pqGap(M){return X.teamStr(M.opp)-X.teamStr('POL')}
+function pqR(){var s=S();function el(){return X.plist().filter(function(p){return !p.ret})}function yg(){return el().filter(function(p){return X.age(p)<=23&&p.pot>p.ovr}).sort(function(a,b){return b.ovr-a.ovr})[0]}
+ return [{id:'form',i:'📈',t:'Obóz w Arłamowie',d:'Czołowi kadrowicze: forma w górę',f:function(){el().sort(function(a,b){return b.ovr-a.ovr}).slice(0,30).forEach(function(p){p.form=Math.min(3,p.form+1)})}},{id:'tal',i:'🌱',t:'Rozmowa z talentem',ok:function(){return !!yg()},d:function(){return yg().n+' +1'},f:function(){yg().ovr++}},{id:'fans',i:'❤',t:'Otwarty trening',d:'Kibice +7',f:function(){s.trust=Math.min(100,s.trust+7)}},{id:'prs',i:'📰',t:'Spokój w mediach',d:'Presja −10',f:function(){s.press=Math.max(0,s.press-10)}},{id:'mor',i:'💪',t:'Grill z kadrą',d:'Szatnia +12',f:function(){s.morale=Math.min(100,s.morale+12)}},{id:'med',i:'🚑',t:'Najlepsza klinika',ok:function(){return el().some(function(p){return p.inj})},d:'Kontuzjowani wracają od razu',f:function(){el().forEach(function(p){p.inj=0})}}]}
 function hub(){var s=S(),w=s.win,g=MM.setGoal(w);
  var h='<div class="ss-fill ss-hub"><p class="ss-eye">'+esc(w.title)+' · '+X.MON[w.m]+' '+w.y+'</p>';
- h+=w.matches.length===1?bigVs(w.matches[0]):'<div class="ss-duo">'+PROUI.star(sides(w.matches[0])[0],'l')+PROUI.star(sides(w.matches[0])[1],'r')+'</div><div class="ss-mvs">'+w.matches.map(midVs).join('')+'</div>';
+ h+=w.matches.length===1?bigVs(w.matches[0]):'<div class="ss-duo">'+PROUI.star(sides(w.matches[0])[0],'l')+PROUI.star(sides(w.matches[0])[1],'r',sides(w.matches[0])[0])+'</div><div class="ss-mvs">'+w.matches.map(midVs).join('')+'</div>';
  if(g)h+='<p class="ss-goal"><i>🎯</i><span>Cel PZPN</span><b>'+esc(g.text)+'</b></p>';
  if(s.newSong)h+='<a class="ss-songp" href="https://www.youtube.com/watch?v='+X.SONGS[s.newSong].i+'" target="_blank" rel="noopener">🎵 Odblokowana piosenka: <b>'+esc(X.SONGS[s.newSong].t)+'</b> ▶</a>';
  var hd=topHead();if(hd)h+='<button class="ss-tick" data-a="tab" data-v="media"><i>📰</i><span>'+esc(hd)+'</span><em>›</em></button>';
- return h+'</div>'+cta(w.kind==='T'?'Turniej · kadra 26':w.kind==='PO'?'Mecz o wszystko':'','Powołaj kadrę','toCall')}
+ return h+PROQ.panel(s,'m')+'</div>'+cta(w.kind==='T'?'Turniej · kadra 26':w.kind==='PO'?'Mecz o wszystko':'','Powołaj kadrę','toCall')}
 
 /* ---------- między zgrupowaniami ---------- */
 function betweenView(){var s=S();var all=eligible().filter(function(p){return !p.ret});
@@ -222,7 +227,7 @@ function subsSheet(kind){var MV=UI.MV,M=MV.M,V=MV.V;var s=S(),m=s.win.matches[s.
   h+='<div class="ss-hth"><p class="ss-eye">Przerwa</p><div class="ss-hts">'+flag(sd[0],'md')+'<b>'+(hm?a:b)+' : '+(hm?b:a)+'</b>'+flag(sd[1],'md')+'</div>'+((sP||sO)?'<p class="ss-hsc">'+(sP?'⚽ '+sP:'')+(sP&&sO?' · ':'')+(sO?'<span>'+sO+'</span>':'')+'</p>':'')+
   '<div class="ss-hst">'+statRow('Posiadanie',st.pos,100-st.pos,'%')+statRow('Strzały',st.shP,st.shO)+statRow('Celne',st.onP,st.onO)+'</div></div>'}
  else h+='<div class="ss-shh"><b>Zmiany</b><span>'+Math.floor(V.clock)+'\' · wynik '+(hm?V.shown.P+':'+V.shown.O:V.shown.O+':'+V.shown.P)+'</span></div>';
- h+=stylesHTML();
+ if(kind==='ht')h+=PROQ.talkHTML(M);h+=stylesHTML();
  var bench=M.bench.filter(function(id){return M.used.indexOf(id)<0});
  h+='<div class="ss-subw"><div class="ss-subp">'+pitchHTML(M.xi,'m')+'</div><div class="ss-subb"><p class="ss-lbl">Ławka <small>przeciągnij na zawodnika</small></p>'+benchHTML(bench,'m')+'</div></div>';
  h+='<div class="ss-cta"><span class="ss-hint"><b>'+M.subs+'</b>/5 zmian</span>'+btn((kind==='ht'?'▶ Druga połowa':'▶ Graj dalej')+' <i>›</i>','sheetGo','go big')+'</div></div>';return h}
@@ -277,7 +282,7 @@ function post(){var s=S(),M=UI.post;if(!M){s.phase='hub';return hub()}
  '<p class="ss-rl">'+(M.res==='W'?'ZWYCIĘSTWO':M.res==='L'?'PORAŻKA':'REMIS')+(M.pens?' · karne '+M.pens.p+':'+M.pens.o:'')+'</p>'+(sc?'<p class="ss-scr2">⚽ '+sc+'</p>':'')+
  '<div class="ss-dls">'+dl('❤ Kibice',M.dT)+dl('📰 Presja',M.dP,1)+(mvp?'<span class="ss-dl mvp">⭐ '+esc(sur(P(mvp).n))+' <b>'+M.rt[mvp].toFixed(1)+'</b></span>':'')+'</div>'+
  '<div class="ss-paper big t'+hd.tone+'"><small>Gazeta</small><b>'+esc(hd.t)+'</b>'+(hd.b?'<p>'+esc(hd.b)+'</p>':'')+'</div>'+
- (tw?'<p class="ss-tw"><b>'+esc(tw.h)+'</b> '+esc(tw.t)+'</p>':'')+'</div>';
+ (tw?'<p class="ss-tw"><b>'+esc(tw.h)+'</b> '+esc(tw.t)+'</p>':'')+pqDo(M,m)+'</div>';
  var w=s.win;var more=w.mi+1<w.matches.length;
  return h+cta(more?'Kolejny mecz zgrupowania':'Koniec zgrupowania',more?'Następny mecz':'Podsumowanie','next')}
 function nextAfterPost(){var s=S(),w=s.win;s.newSong=null;w.mi++;UI.post=null;UI.MV=null;
@@ -342,7 +347,7 @@ var GI={tr:'❤ Zaufanie kibiców. Spada po porażkach, rośnie po wygranych.',p
 
 /* ---------- zdarzenia ---------- */
 root.addEventListener('click',function(e){if(Date.now()-noClick<300&&e.target.closest('[data-drag],[data-drop]'))return;var b=e.target.closest('[data-a]');if(!b||!root.contains(b))return;var a=b.getAttribute('data-a'),v=b.getAttribute('data-v');var s=S();
- if(a==='noop')return;
+ if(a==='noop')return;if(a==='pqr'){var gm=PROQ.take(s,'m',pqR(),v);X.save();render();if(gm)toast('Nagroda: '+gm);return}if(a==='talk'){PROQ.talk(UI.MV.M,v);renderOv();return}
  if(a==='mclose'){if(e.target===b){UI.modal=null;render()}return}
  if(a==='full'){setFull(!UI.full);if(b.classList.contains('ss-hb'))b.remove();return}
  if(a==='new'){var nm=(document.getElementById('ssName')||{}).value||'';nm=nm.trim()||'Jan Kowalski';X.newGame(nm);UI.tab='pulpit';if(mob())setFull(true);render();return}

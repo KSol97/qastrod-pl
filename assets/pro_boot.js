@@ -1,7 +1,7 @@
 /* Qastrod: ładowanie grafiki 3D (silnik, efekty, zawodnicy) z ekranem wejścia na stadion | qastrod.pl */
 (function(){
 'use strict';
-var me=document.currentScript||document.querySelector('script[src*="pro_boot.js"]');var BASE=me?me.src.replace(/pro_boot\.js.*$/,''):'assets/',VER='?v=pro1';
+var me=document.currentScript||document.querySelector('script[src*="pro_boot.js"]');var BASE=me?me.src.replace(/pro_boot\.js.*$/,''):'assets/',VER='?v=pro2';
 var st=0,Q=[],el=null;
 function js(f,cb){var s=document.createElement('script');s.src=BASE+f+(f==='three.min.js'?'?v=b8a99760':VER);s.onload=function(){cb(1)};s.onerror=function(){cb(0)};document.head.appendChild(s)}
 function show(host,txt){if(el)return;el=document.createElement('div');el.className='pro-load';el.innerHTML='<div class="pro-lin"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="t"/><circle cx="60" cy="60" r="52" class="p"/><text x="60" y="80" text-anchor="middle">Q</text></svg><b>'+(txt||'Wchodzimy na stadion')+'</b><small>Kibice już śpiewają...</small></div>';(host||document.body).appendChild(el);set(.06)}
