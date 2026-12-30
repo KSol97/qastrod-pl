@@ -5,8 +5,8 @@ var X=window.SS;if(!X)return;var MM=X.M;
 var root=X.root,esc=X.esc,P=X.P,T=X.TEAMS,sur=X.sur,money=X.money;
 function S(){return X.S()}
 var UI={tab:'pulpit',modal:null,MV:null,spd:1,dbf:'ALL',pick:null,full:false,mm:0,tlg:null,mk:{lg:'ALL',g:'ALL',max:0,s:'ovr',q:''},startSel:null,startLg:'E'};
-root.innerHTML='<div class="ss-app" id="ssApp"></div><div class="ss-toast" id="ssToast"></div>';
-var app=document.getElementById('ssApp');
+root.classList.add('km');root.innerHTML='<div class="ss-app" id="ssApp"></div><div class="ss-toast" id="ssToast"></div>';
+var app=document.getElementById('ssApp');root.classList.add('pro');PROUI.watch(root);function pf(p){return PROUI.pf(p)}
 
 /* ---------- drobne elementy ---------- */
 function tn(c){return X.tn(c)}
@@ -50,11 +50,11 @@ function norm(s){if(!s)return s;
  if(s.phase==='post'&&!UI.post){s.phase='hub';X.finishEvent();X.save()}
  return s}
 function render(){var s=S();if(s)norm(s);
- if(!s){unmountMatch();app.className='ss-app st';app.innerHTML=startScreen();return}
+ if(!s){unmountMatch();PROUI.bg(root,'start');app.className='ss-app st';app.innerHTML=startScreen();return}
  if(s.phase==='match'&&UI.MV){if(!UI.mm){app.className='ss-app inm';app.innerHTML=matchShell();UI.mm=1;mountMatch()}renderOv();return}
  unmountMatch();
  var scr=UI.tab==='pulpit'?pulpit():UI.tab==='kadra'?squadView():UI.tab==='mlodz'?youthView():UI.tab==='trans'?transView():UI.tab==='rozgr'?compView():UI.tab==='euro'?euroView():UI.tab==='media'?mediaView():gabView();
- app.className='ss-app';
+ app.className='ss-app';PROUI.bg(root,UI.tab==='pulpit'?(s.phase==='post'&&UI.post?UI.post.res:s.phase):UI.tab);
  var key=UI.tab+':'+s.phase+':'+s.ev;var na=UI.lastKey===key?' noanim':'';UI.lastKey=key;
  app.innerHTML=header()+'<div class="ss-body">'+nav()+'<main class="ss-scr k-'+(UI.tab==='pulpit'?s.phase:UI.tab)+na+'">'+scr+'</main></div>'+(UI.modal?'<div class="ss-modal" data-a="mclose"><div class="ss-mbox" data-a="noop">'+UI.modal+'</div></div>':'')+(UI.cel?celHTML(UI.cel):(s.euNew&&s.phase!=='match'?euUnlockHTML():''));
  if(s.newAch&&s.newAch.length){toast('🏆 Osiągnięcie: '+s.newAch.join(', '));s.newAch=[];X.save()}}
@@ -79,7 +79,7 @@ function pulpit(){var s=S();var e=s.cal[s.ev];
  if(e&&e.t==='END')return seasonEnd();if(s.fired)return firedView();
  var ph=s.phase;var b=ph==='press'?pressView():ph==='pre'?pre():ph==='post'?post():hub();return stepline()+b}
 function bigVs(m){var sd=sides(m);
- return '<div class="ss-vs"><div class="ss-vt">'+crest(sd[0],'xl')+'<b>'+esc(tn(sd[0]))+'</b><small class="km-ps">'+esc(posTxt(sd[0]))+'</small></div><div class="ss-vm"><em>VS</em><small>'+esc(m.home?'u siebie':m.neutral?'teren neutralny':'na wyjeździe')+'</small></div><div class="ss-vt">'+crest(sd[1],'xl')+'<b>'+esc(tn(sd[1]))+'</b><small class="km-ps">'+esc(posTxt(sd[1]))+'</small></div></div>'+
+ return '<div class="ss-vs"><div class="ss-vt">'+PROUI.star(sd[0],'l')+crest(sd[0],'xl')+'<b>'+esc(tn(sd[0]))+'</b><small class="km-ps">'+esc(posTxt(sd[0]))+'</small></div><div class="ss-vm"><em>VS</em><small>'+esc(m.home?'u siebie':m.neutral?'teren neutralny':'na wyjeździe')+'</small></div><div class="ss-vt">'+PROUI.star(sd[1],'r')+crest(sd[1],'xl')+'<b>'+esc(tn(sd[1]))+'</b><small class="km-ps">'+esc(posTxt(sd[1]))+'</small></div></div>'+
  '<p class="ss-opp"><span>Siła rywala <b>'+Math.round(X.teamStr(m.opp))+'</b></span><span>Twoja siła <b>'+Math.round(X.myStr())+'</b></span>'+(T[m.opp].stars[0]?'<span>Gwiazda <b>'+esc(T[m.opp].stars[0])+'</b></span>':'')+'</p>'}
 function topHead(){var s=S();var m=s.media&&s.media[0];if(m)return m.t;var n=s.news&&s.news[0];return n?n.t:''}
 function winBanner(){var s=S();if(!X.winOpen())return '';var n=(s.offers||[]).length;
@@ -131,11 +131,11 @@ function pitchHTML(xi,mode){var s=S(),F=X.FORM[s.tac.f];var M=UI.MV&&UI.MV.M;var
   var yc=mode==='m'&&M&&M.ev.some(function(v){return v.kind==='yellow'&&v.sid===e.id&&v.min<=UI.MV.V.clock});
   var hl=pb?fitCls(pb.pos,e.slot):'';
   return '<div class="ss-pt'+(f<.9?' bad':f<1?' meh':'')+(UI.pick===key?' pk':'')+hl+'" style="left:'+(pos[2]*100).toFixed(1)+'%;top:'+pTop(pos[1]).toFixed(1)+'%" data-drag="'+key+'" data-drop="'+key+'" data-a="pt" data-v="'+key+'">'+
-  '<i class="t'+tier(X.eff(p,e.slot))+'">'+Math.round(X.eff(p,e.slot))+'</i><b>'+esc(sur(p.n))+(yc?' 🟨':'')+(isNew(p)?' 🆕':'')+'</b><small>'+X.POSN[e.slot]+(p.pos!==e.slot&&X.POSN[p.pos]!==X.POSN[e.slot]?' <u>('+X.POSN[p.pos]+')</u>':'')+'</small></div>'}).join('')+'</div>'}
+  ''+pf(p)+'<i class="t'+tier(X.eff(p,e.slot))+'">'+Math.round(X.eff(p,e.slot))+'</i><b>'+esc(sur(p.n))+(yc?' 🟨':'')+(isNew(p)?' 🆕':'')+'</b><small>'+X.POSN[e.slot]+(p.pos!==e.slot&&X.POSN[p.pos]!==X.POSN[e.slot]?' <u>('+X.POSN[p.pos]+')</u>':'')+'</small></div>'}).join('')+'</div>'}
 function benchHTML(ids,mode){if(!ids.length)return '<p class="ss-mut">Ławka pusta.</p>';var sl=pickSlot();
  if(sl)ids=ids.slice().sort(function(a,b){return X.eff(P(b),sl)-X.eff(P(a),sl)});
  return '<div class="ss-bench">'+ids.map(function(id){var p=P(id);var key='b:'+id;var e=Math.round(sl?X.eff(p,sl):p.ovr);var hl=sl?fitCls(p.pos,sl):'';
-  return '<div class="ss-bc km-bc'+(p.inj?' inj':'')+(UI.pick===key?' pk':'')+hl+'" data-drag="'+key+'" data-drop="'+key+'" data-a="bc" data-v="'+key+'"><i class="t'+tier(e)+'">'+e+'</i><b>'+esc(sur(p.n))+(isNew(p)?' 🆕':'')+'</b><small>'+X.POSN[p.pos]+'</small><em class="km-bt">ŁAWKA</em></div>'}).join('')+'</div>'}
+  return '<div class="ss-bc km-bc'+(p.inj?' inj':'')+(UI.pick===key?' pk':'')+hl+'" data-drag="'+key+'" data-drop="'+key+'" data-a="bc" data-v="'+key+'">'+pf(p)+'<i class="t'+tier(e)+'">'+e+'</i><b>'+esc(sur(p.n))+(isNew(p)?' 🆕':'')+'</b><small>'+X.POSN[p.pos]+'</small><em class="km-bt">ŁAWKA</em></div>'}).join('')+'</div>'}
 function legendFit(){return '<div class="km-fitl"><span class="f1"><i></i>nominalna pozycja</span><span class="f2"><i></i>da radę</span><span class="f3"><i></i>obca pozycja</span></div>'}
 function pre(){var s=S(),m=s.cur;ensureXI();var R=MM.lineRatings(s.xi,s.tac);var ch=MM.chances(m,R);var sd=sides(m);
  var bench=avail().filter(function(p){return !s.xi.some(function(e){return e.id===p.id})}).sort(function(a,b){return b.ovr-a.ovr}).map(function(p){return p.id});
@@ -153,7 +153,7 @@ function slotSheet(i){var s=S();var e=s.xi.filter(function(x){return x.i===i})[0
  bench.sort(function(a,b){return (X.fit(b.pos,e.slot)>=1?1:0)-(X.fit(a.pos,e.slot)>=1?1:0)||X.eff(b,e.slot)-X.eff(a,e.slot)});
  var xi=s.xi.filter(function(x){return x.id!==e.id}).map(function(x){return P(x.id)});xi.sort(function(a,b){return X.eff(b,e.slot)-X.eff(a,e.slot)});
  function opt(p,inXI){var v=Math.round(X.eff(p,e.slot));var f=X.fit(p.pos,e.slot);var xs=inXI?s.xi.filter(function(x){return x.id===p.id})[0]:null;
-  return '<button class="ss-opt km-opt'+fitCls(p.pos,e.slot)+(inXI?' sw':'')+'" data-a="put" data-v="'+i+'" data-p="'+p.id+'"><i class="t'+tier(v)+'">'+v+'</i><b>'+esc(sur(p.n))+(isNew(p)?' 🆕':'')+'</b><small>'+X.POSN[p.pos]+(f>=1?' · ✔ pasuje':f>=.9?' · może grać':' · obca pozycja')+(inXI?' · teraz '+X.POSN[xs.slot]:'')+'</small><em class="km-bt'+(inXI?' xi':'')+'">'+(inXI?'1. SKŁAD':'ŁAWKA')+'</em>'+formIc(p)+'</button>'}
+  return '<button class="ss-opt km-opt'+fitCls(p.pos,e.slot)+(inXI?' sw':'')+'" data-a="put" data-v="'+i+'" data-p="'+p.id+'">'+pf(p)+'<i class="t'+tier(v)+'">'+v+'</i><b>'+esc(sur(p.n))+(isNew(p)?' 🆕':'')+'</b><small>'+X.POSN[p.pos]+(f>=1?' · ✔ pasuje':f>=.9?' · może grać':' · obca pozycja')+(inXI?' · teraz '+X.POSN[xs.slot]:'')+'</small><em class="km-bt'+(inXI?' xi':'')+'">'+(inXI?'1. SKŁAD':'ŁAWKA')+'</em>'+formIc(p)+'</button>'}
  UI.modal='<p class="ss-eye">Pozycja: '+X.POSN[e.slot]+' · gra teraz: '+esc(sur(cur.n))+' ('+Math.round(X.eff(cur,e.slot))+')</p><h3>Kto wchodzi z ławki?</h3>'+legendFit()+
   '<div class="ss-opts km-opts">'+(bench.length?bench.slice(0,10).map(function(p){return opt(p,0)}).join(''):'<p class="ss-mut">Brak zdrowych rezerwowych.</p>')+'</div>'+
   '<details class="km-sw"><summary>↔ Albo zamień miejscami z kimś z jedenastki</summary><div class="ss-opts km-opts">'+xi.slice(0,10).map(function(p){return opt(p,1)}).join('')+'</div></details>';render()}
@@ -189,17 +189,16 @@ function matchShell(){var s=S(),m=s.cur;var sd=sides(m);
  return '<div class="ss-match"><div class="ss-stage" id="ssStage" data-a="stageTap"><canvas id="ssCv" width="800" height="500"></canvas></div>'+
  '<div class="ss-hud"><div class="ss-sb">'+crest(sd[0],'sm')+'<b>'+esc(code(sd[0]))+'</b><strong id="ssSc">0 : 0</strong><b>'+esc(code(sd[1]))+'</b>'+crest(sd[1],'sm')+'<em id="ssMin">0\'</em></div>'+
  '<div class="ss-pb" id="ssPb"><i style="width:50%"></i></div>'+
- '<div class="ss-htr"><button class="ss-hb km-rep" data-a="skipRep" id="kmRep">⏭ Pomiń powtórkę</button><button class="ss-hb" data-a="repTog" id="kmRT"><small>Powtórki</small> '+(UI.noRep?'wył.':'wł.')+'</button><button class="ss-hb" data-a="spd" id="ssSpd"><small>Tempo</small> x'+UI.spd+'</button><button class="ss-hb" data-a="skip">Przewiń do końca ⏭</button>'+(UI.full?'':'<button class="ss-hb" data-a="full">⛶</button>')+'</div>'+
+ '<div class="ss-htr"><button class="ss-hb km-rep" data-a="skipRep" id="kmRep">⏭ Pomiń powtórkę</button><button class="ss-hb" data-a="repTog" id="kmRT"><small>Powtórki</small> '+(UI.noRep?'wył.':'wł.')+'</button><button class="ss-hb" data-a="spd" id="ssSpd"><small>Tempo</small> x'+UI.spd+'</button><button class="ss-hb endb" data-a="skip">Dokończ mecz</button>'+(UI.full?'':'<button class="ss-hb" data-a="full">⛶</button>')+'</div>'+
  '<div class="ss-com" id="ssComm">Sędzia gwiżdże. Zaczynamy!</div><div class="ss-tip" id="ssNote"></div>'+
  '<div class="ss-ctl" id="ssCtl"><button class="ss-mb" data-a="sty">⚙ <span>Styl</span></button><button class="ss-mb go" data-a="subs">🔁 <span>Zmiany</span> <em id="ssSubs">0/5</em></button></div>'+
  '<div class="ss-end" id="ssEnd"></div></div><div class="ss-ov" id="ssOv"></div></div>'}
-var three=0;function need3D(cb){if(window.THREE||UI.no3d){cb();return}if(three===1){setTimeout(function(){need3D(cb)},120);return}three=1;toast('⚽ Wchodzimy na stadion...');
- var sc=document.createElement('script');var me=document.querySelector('script[src*="km_ui.js"]');sc.src=(me?me.src.replace(/km_ui\.js.*$/,''):'assets/')+'three.min.js';sc.onload=function(){three=2;cb()};sc.onerror=function(){UI.no3d=1;three=2;cb()};document.head.appendChild(sc)}
-function startMatch(){if(!window.THREE&&!UI.no3d){need3D(startMatch);return}var s=S(),m=s.cur;
+function need3D(cb){PROBOOT.load(function(ok){if(!ok)UI.no3d=1;cb()},{host:root})}
+function startMatch(){if(!PROBOOT.ready()&&!UI.no3d){need3D(startMatch);return}var s=S(),m=s.cur;
  var M=MM.newMatch(m);MM.startHalf(M,1);UI.MV={M:M,per:'h1',end:false,tip:0,sheet:null};s.phase='match';UI.tab='pulpit';UI.pick=null;
  if(mob()&&!UI.full)setFull(true);render()}
 function mountMatch(){var MV=UI.MV,M=MV.M;var stage=document.getElementById('ssStage'),cv=document.getElementById('ssCv');
- var r3d=null;if(window.SS3D&&window.THREE&&!UI.no3d){try{r3d=SS3D.create(stage,M,{})}catch(err){r3d=null;UI.no3d=1}}
+ var r3d=null;if(window.SS3D&&window.THREE&&!UI.no3d){try{r3d=SS3D.create(stage,M,{club:1})}catch(err){r3d=null;UI.no3d=1}}
  if(r3d)cv.style.display='none';MV.r3d=r3d;
  var V=SSV.create({cv:cv,M:M,r3d:r3d,onReplay:function(on){var b=document.getElementById('kmRep');if(b)b.classList.toggle('on',!!on);if(on){if(UI.noRep&&UI.MV&&UI.MV.V){setTimeout(function(){if(UI.MV&&UI.MV.V)UI.MV.V.skipReplay()},0)}else onText('Powtórka · kliknij boisko, żeby pominąć','rp')}},speed:function(){return UI.spd||1},onInjury:function(e){if(e&&UI.MV&&UI.MV.M.xi.some(function(x){return x.id===e.sid})){UI.MV.V.stop();injurySheet(e)}},onText:onText,onScore:updScore,onPeriodEnd:onPeriodEnd,tick:tickM});
  MV.V=V;updScore();tickM(0);if(MV.end)showEnd();else if(!MV.sheet)V.start()}
@@ -235,7 +234,7 @@ function openSheet(kind){var MV=UI.MV;MV.sheet=kind;MV.V.stop();UI.pick=null;ren
 function injurySheet(e){var MV=UI.MV,M=MV.M;var x=M.xi.filter(function(q){return q.id===e.sid})[0];if(!x){MV.V.start();return}
  MV.inj=e;var opts=MM.benchOptions(M,x.slot,4);
  MV.injH='<div class="ss-sheet sm" data-a="noop"><p class="ss-eye">🚑 Kontuzja · '+e.min+'\'</p><h3>'+esc(P(e.sid).n)+' nie da rady</h3><p class="ss-mut">Kto wchodzi na '+X.POSN[x.slot]+'?</p><div class="ss-opts">'+
-  (M.subs<5?opts.map(function(id){var p=P(id),v=Math.round(X.eff(p,x.slot));return '<button class="ss-opt" data-a="injIn" data-v="'+id+'"><i class="t'+tier(v)+'">'+v+'</i><b>'+esc(sur(p.n))+'</b><small>'+X.POSN[p.pos]+'</small></button>'}).join(''):'<p>Limit zmian wykorzystany.</p>')+'</div><div class="ss-cta">'+btn('Gra dalej osłabiony','injStay','ghost')+'</div></div>';
+  (M.subs<5?opts.map(function(id){var p=P(id),v=Math.round(X.eff(p,x.slot));return '<button class="ss-opt" data-a="injIn" data-v="'+id+'">'+pf(p)+'<i class="t'+tier(v)+'">'+v+'</i><b>'+esc(sur(p.n))+'</b><small>'+X.POSN[p.pos]+'</small></button>'}).join(''):'<p>Limit zmian wykorzystany.</p>')+'</div><div class="ss-cta">'+btn('Gra dalej osłabiony','injStay','ghost')+'</div></div>';
  MV.sheet='inj';renderOv()}
 function closeSheet(){var MV=UI.MV;var k=MV.sheet;MV.sheet=null;UI.pick=null;renderOv();
  if(k==='ht'){MM.startHalf(MV.M,2);MV.per='h2';MV.V.start('h2')}else MV.V.start()}
@@ -330,7 +329,7 @@ function firedView(){var s=S();if(!s.firedOffers){var all=X.CLUBS.filter(functio
 var GN={BR:'Bramkarze',OBR:'Obrońcy',POM:'Pomocnicy',NAP:'Napastnicy'};
 function prow(p,mine){var v=X.value(p);var listed=p.tl?'<em class="km-tl">na liście</em>':'';var s=S();var role='';
  if(mine){var inXI=s.xi&&s.xi.some(function(e){return e.id===p.id});role=p.inj?'<em class="km-role inj">KONTUZJA</em>':inXI?'<em class="km-role xi">1. SKŁAD</em>':'<em class="km-role bn">ŁAWKA</em>'}
- return '<button class="ss-row" data-a="pinfo" data-v="'+p.id+'"><i class="t'+tier(p.ovr)+'">'+p.ovr+'</i><span><b>'+esc(p.n)+role+nwB(p)+listed+'</b><small>'+X.POSN[p.pos]+' · '+X.age(p)+' l. · pot. '+p.pot+' · '+(mine?p.cs.a+' m. '+p.cs.g+' g.':flagI(p.cl)+' '+esc(tn(p.cl)))+(p.inj?' · 🚑 '+p.inj:'')+'</small></span>'+formIc(p)+'<em class="km-val">'+money(v)+'</em></button>'}
+ return '<button class="ss-row" data-a="pinfo" data-v="'+p.id+'">'+pf(p)+'<i class="t'+tier(p.ovr)+'">'+p.ovr+'</i><span><b>'+esc(p.n)+role+nwB(p)+listed+'</b><small>'+X.POSN[p.pos]+' · '+X.age(p)+' l. · pot. '+p.pot+' · '+(mine?p.cs.a+' m. '+p.cs.g+' g.':flagI(p.cl)+' '+esc(tn(p.cl)))+(p.inj?' · 🚑 '+p.inj:'')+'</small></span>'+formIc(p)+'<em class="km-val">'+money(v)+'</em></button>'}
 function squadView(){var s=S();var sq=X.mySquad();var g=UI.dbf;var q=(UI.kq||'').toLowerCase();var list=sq.filter(function(p){return (g==='ALL'||X.POSG[p.pos]===g)&&(!q||p.n.toLowerCase().indexOf(q)>=0)});
  var ord={BR:0,OBR:1,POM:2,NAP:3};list.sort(function(a,b){return ord[X.POSG[a.pos]]-ord[X.POSG[b.pos]]||b.ovr-a.ovr});
  var tot=sq.reduce(function(a,p){return a+X.value(p)},0);
@@ -338,7 +337,7 @@ function squadView(){var s=S();var sq=X.mySquad();var g=UI.dbf;var q=(UI.kq||'')
  '<div class="ss-sortb"><span>'+sq.length+' zawodników (16-32) · wartość kadry '+money(tot)+' · siła '+Math.round(X.myStr())+'</span></div>'+
  '<div class="ss-fill ss-list">'+list.map(function(p){return prow(p,1)}).join('')+'</div>'}
 function pinfo(id){var s=S(),p=P(id);function c(l,v){return '<div><small>'+l+'</small><b>'+v+'</b></div>'}var mine=p.cl===s.me;
- var h='<div class="ss-pi"><i class="t'+tier(p.ovr)+'">'+p.ovr+'</i><div><h3>'+esc(p.n)+'</h3><p class="ss-mut">'+X.POSN[p.pos]+' · '+X.age(p)+' lat · '+crest(p.cl,'sm')+' '+esc(tn(p.cl))+'</p></div></div><div class="ss-pg">'+
+ var h='<div class="ss-pi">'+pf(p)+'<i class="t'+tier(p.ovr)+'">'+p.ovr+'</i><div><h3>'+esc(p.n)+'</h3><p class="ss-mut">'+X.POSN[p.pos]+' · '+X.age(p)+' lat · '+crest(p.cl,'sm')+' '+esc(tn(p.cl))+'</p></div></div><div class="ss-pg">'+
  c('Potencjał',p.pot)+c('Forma',formIc(p))+c('Wartość',money(X.value(p)))+c('Sezon',p.cs.a+' m. / '+p.cs.g+' g.')+c('Zdrowie',p.inj?'🚑 '+p.inj+' kol.':'✅')+c('Nastrój',p.mood>=70?'😀':p.mood>=45?'🙂':'😠')+'</div>';
  if(mine){var op=X.winOpen();
   h+='<div class="km-act">'+btn(p.tl?'Zdejmij z listy transferowej':'📋 Wystaw na listę transferową','tl','ghost',' data-v="'+id+'"')+(X.age(p)<=19?btn('⬇ Do juniorów','ydown','ghost',' data-v="'+id+'"'):'')+
@@ -378,7 +377,7 @@ function transView(){var s=S();var op=X.winOpen();var mk=UI.mk;if(s.euOpen&&!s.e
  if(log.length)h+='<p class="ss-lbl">🔁 Ostatnie transfery w lidze</p>'+log.map(function(t){return '<div class="km-lg"><b>'+esc(t.n)+'</b> <span>'+esc(tn(t.f))+' → '+esc(tn(t.t))+'</span><em>'+money(t.fee)+'</em></div>'}).join('');
  return h+'</div>'}
 function mrow(p){var s=S();var ask=X.askPrice(p,s.me);var lk=p.lock===X.winId();
- return '<button class="ss-row" data-a="pinfo" data-v="'+p.id+'"><i class="t'+tier(p.ovr)+'">'+p.ovr+'</i><span><b>'+esc(p.n)+(lk?' ❌':'')+'</b><small>'+X.POSN[p.pos]+' · '+X.age(p)+' l. · pot. '+p.pot+' · '+crest(p.cl,'xs')+' '+flagI(p.cl)+esc(tn(p.cl))+'</small></span>'+formIc(p)+'<em class="km-val'+(ask>X.bud(s.me)?' no':'')+'">'+money(ask)+'</em></button>'}
+ return '<button class="ss-row" data-a="pinfo" data-v="'+p.id+'">'+pf(p)+'<i class="t'+tier(p.ovr)+'">'+p.ovr+'</i><span><b>'+esc(p.n)+(lk?' ❌':'')+'</b><small>'+X.POSN[p.pos]+' · '+X.age(p)+' l. · pot. '+p.pot+' · '+crest(p.cl,'xs')+' '+flagI(p.cl)+esc(tn(p.cl))+'</small></span>'+formIc(p)+'<em class="km-val'+(ask>X.bud(s.me)?' no':'')+'">'+money(ask)+'</em></button>'}
 
 /* ---------- tabele ---------- */
 function zones(lg){var z={};if(lg==='E'){z[1]=['up','Mistrz'];z[16]=z[17]=z[18]=['dn','Spadek']}else{z[1]=z[2]=['up','Awans'];z[3]=z[4]=z[5]=z[6]=['po','Baraże'];z[16]=z[17]=z[18]=['dn','Spadek']}return z}
@@ -406,11 +405,11 @@ function youthView(){var s=S();var yl=X.myYouth().sort(function(a,b){return b.po
  var h='<div class="ss-fill ss-list km-youth"><div class="km-tst on"><b>🌱 Akademia '+esc(tn(s.me))+'</b><span>Siła juniorów: <strong>'+Math.round(X.youthStr(s.me))+'</strong></span><small>Juniorzy (15-18 lat) grają w lidze juniorów i rosną. Kliknij zawodnika, żeby przesunąć go do pierwszej drużyny. Po skończeniu 19 lat juniorzy sami przechodzą do seniorów albo odchodzą.</small></div>';
  if(last)h+='<p class="km-agg">Ostatni mecz juniorów: '+crest(last.h,'xs')+' '+esc(tn(last.h))+' <b>'+last.hg+':'+last.ag+'</b> '+esc(tn(last.a))+' '+crest(last.a,'xs')+'</p>';
  h+='<p class="ss-lbl">Juniorzy ('+yl.length+')</p>'+yl.map(function(p){var st='★★★★★'.slice(0,p.pot>=80?5:p.pot>=74?4:p.pot>=68?3:p.pot>=62?2:1);
-  return '<button class="ss-row" data-a="yinfo" data-v="'+p.id+'"><i class="t'+tier(p.ovr)+'">'+p.ovr+'</i><span><b>'+esc(p.n)+'</b><small>'+X.POSN[p.pos]+' · '+X.age(p)+' l. · '+p.cs.a+' m. '+p.cs.g+' g.'+(p.inj?' · 🚑':'')+'</small></span><em class="ss-pot">'+st+'</em><em class="km-val">pot. '+p.pot+'</em></button>'}).join('');
+  return '<button class="ss-row" data-a="yinfo" data-v="'+p.id+'">'+pf(p)+'<i class="t'+tier(p.ovr)+'">'+p.ovr+'</i><span><b>'+esc(p.n)+'</b><small>'+X.POSN[p.pos]+' · '+X.age(p)+' l. · '+p.cs.a+' m. '+p.cs.g+' g.'+(p.inj?' · 🚑':'')+'</small></span><em class="ss-pot">'+st+'</em><em class="km-val">pot. '+p.pot+'</em></button>'}).join('');
  if(yt.length){var Z={};Z[1]=['up','Mistrz juniorów'];h+='<p class="ss-lbl">Liga juniorów · '+esc(X.LG[s.yl.lg])+(yi>=0?' · Twoje miejsce: '+(yi+1)+'.':'')+'</p><div class="ss-tab km-tab"><table><tr><th></th><th></th><th>M</th><th>Br.</th><th>Pkt</th></tr>'+yt.map(function(r,i){return '<tr class="'+(r.c===s.me?'me ':'')+(Z[i+1]?'z-'+Z[i+1][0]:'')+'"><td>'+(i+1)+'</td><td>'+crest(r.c,'xs')+' '+esc(tn(r.c))+'</td><td>'+r.p+'</td><td>'+r.gf+':'+r.ga+'</td><td><b>'+r.pts+'</b></td></tr>'}).join('')+'</table></div>'}
  return h+'</div>'}
 function yinfo(id){var p=P(id);function c(l,v){return '<div><small>'+l+'</small><b>'+v+'</b></div>'}
- UI.modal='<div class="ss-pi"><i class="t'+tier(p.ovr)+'">'+p.ovr+'</i><div><h3>'+esc(p.n)+'</h3><p class="ss-mut">'+X.POSN[p.pos]+' · '+X.age(p)+' lat · junior</p></div></div><div class="ss-pg">'+c('Potencjał',p.pot)+c('Forma',formIc(p))+c('Wartość',money(X.value(p)))+c('Sezon',p.cs.a+' m. / '+p.cs.g+' g.')+'</div>'+
+ UI.modal='<div class="ss-pi">'+pf(p)+'<i class="t'+tier(p.ovr)+'">'+p.ovr+'</i><div><h3>'+esc(p.n)+'</h3><p class="ss-mut">'+X.POSN[p.pos]+' · '+X.age(p)+' lat · junior</p></div></div><div class="ss-pg">'+c('Potencjał',p.pot)+c('Forma',formIc(p))+c('Wartość',money(X.value(p)))+c('Sezon',p.cs.a+' m. / '+p.cs.g+' g.')+'</div>'+
   '<div class="km-act">'+btn('⬆ Do pierwszej drużyny','yup','go',' data-v="'+id+'"')+btn('Zwolnij z akademii','yrel','bad',' data-v="'+id+'"')+'</div><p class="ss-mut">W pierwszej drużynie junior gra o skład z seniorami, a w meczach szybciej się rozwija.</p>';render()}
 function tieRow(t){var s=S();var g=X.tieAgg(t);var me=t.a===s.me||t.b===s.me;var res=t.l1?(t.k==='F'?t.l1[0]+':'+t.l1[1]:t.l1[0]+':'+t.l1[1]+(t.l2?' · '+t.l2[1]+':'+t.l2[0]+' (rewanż)':'')):'-';
  return '<div class="km-tie'+(me?' me':'')+'"><span class="'+(t.w===t.a?'w':'')+'">'+crest(t.a,'xs')+flagI(t.a)+esc(tn(t.a))+'</span><b>'+(t.l1?g[0]+':'+g[1]+(t.pens?' k':''):'-')+'</b><span class="'+(t.w===t.b?'w':'')+'">'+esc(tn(t.b))+flagI(t.b)+crest(t.b,'xs')+'</span><small>'+res+'</small></div>'}

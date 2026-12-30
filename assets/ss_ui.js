@@ -6,7 +6,7 @@ var root=X.root,esc=X.esc,P=X.P,T=X.TEAMS,sur=X.sur;
 function S(){return X.S()}
 var UI={tab:'pulpit',cg:'BR',sel:[],modal:null,MV:null,spd:1,dbf:'ALL',dbs:'ovr',dbq:'',pick:null,comp:0,full:false,mm:0};
 root.innerHTML='<div class="ss-app" id="ssApp"></div><div class="ss-toast" id="ssToast"></div>';
-var app=document.getElementById('ssApp');
+var app=document.getElementById('ssApp');root.classList.add('pro');PROUI.watch(root);function pf(p){return PROUI.pf(p)}
 
 /* ---------- drobne elementy ---------- */
 function tn(c){return T[c]?T[c].n:c}
@@ -39,11 +39,11 @@ function nav(){return '<nav class="ss-nav">'+TABS.map(function(t){return '<butto
 
 function norm(sv){if(!sv)return sv;if(sv.phase==='match'&&!UI.MV)sv.phase='pre';if(sv.phase==='press'&&!(UI.qs&&UI.qs[UI.pq])){sv.phase='pre';ensureXI()}if(sv.phase==='post'&&!UI.post){var w0=sv.win;sv.newSong=null;w0.mi++;if(w0.mi<w0.matches.length)sv.phase='pre';else{MM.finishWindow();sv.phase='wrap'}X.save()}if(sv.phase==='callup'&&!UI.callReady)prepCall();return sv}
 function render(){var s=S();if(s)norm(s);
- if(!s){unmountMatch();app.className='ss-app st';app.innerHTML=startScreen();return}
+ if(!s){unmountMatch();PROUI.bg(root,'start');app.className='ss-app st';app.innerHTML=startScreen();return}
  if(s.phase==='match'&&UI.MV){if(!UI.mm){app.className='ss-app inm';app.innerHTML=matchShell();UI.mm=1;mountMatch()}renderOv();return}
  unmountMatch();
  var scr=UI.tab==='pulpit'?pulpit():UI.tab==='kadra'?dbView():UI.tab==='rozgr'?compView():UI.tab==='media'?mediaView():gabView();
- app.className='ss-app';
+ app.className='ss-app';PROUI.bg(root,UI.tab==='pulpit'?(UI.between&&s.phase==='hub'?'news':s.phase==='post'&&UI.post?UI.post.res:s.phase):UI.tab);
  var key=UI.tab+':'+s.phase+':'+(UI.between?1:0);var na=UI.lastKey===key?' noanim':'';UI.lastKey=key;
  app.innerHTML=header()+'<div class="ss-body">'+nav()+'<main class="ss-scr k-'+(UI.tab==='pulpit'?(UI.between&&s.phase==='hub'?'news':s.phase):UI.tab)+na+'">'+scr+'</main></div>'+(UI.modal?'<div class="ss-modal" data-a="mclose"><div class="ss-mbox" data-a="noop">'+UI.modal+'</div></div>':'');
  if(s.newAch&&s.newAch.length){toast('🏆 Osiągnięcie: '+s.newAch.join(', '));s.newAch=[];X.save()}}
@@ -61,14 +61,14 @@ function stepline(){var s=S(),ph=s.phase==='wrap'?'post':s.phase;var k=STEPS.map
  return '<div class="ss-stp">'+STEPS.map(function(x,i){return '<i class="'+(i<k?'d':i===k?'o':'')+'"></i>'}).join('')+'<span>'+(STEPS[k]?STEPS[k][1]:'')+(w&&w.matches.length>1&&k>=3&&s.phase!=='wrap'?' · mecz '+(w.mi+1)+'/'+w.matches.length:'')+'</span></div>'}
 function pulpit(){var ph=S().phase;if(ph==='hub'&&UI.between)return betweenView();var b=ph==='callup'?callup():ph==='press'?pressView():ph==='pre'?pre():ph==='post'?post():ph==='wrap'?wrap():hub();return stepline()+b}
 function bigVs(m){var sd=sides(m),t=T[m.opp];
- return '<div class="ss-vs"><div class="ss-vt">'+flag(sd[0],'xl')+'<b>'+esc(tn(sd[0]))+'</b></div><div class="ss-vm"><em>VS</em><small>'+esc(venue(m))+'</small></div><div class="ss-vt">'+flag(sd[1],'xl')+'<b>'+esc(tn(sd[1]))+'</b></div></div>'+
+ return '<div class="ss-vs"><div class="ss-vt">'+PROUI.star(sd[0],'l')+flag(sd[0],'xl')+'<b>'+esc(tn(sd[0]))+'</b></div><div class="ss-vm"><em>VS</em><small>'+esc(venue(m))+'</small></div><div class="ss-vt">'+PROUI.star(sd[1],'r')+flag(sd[1],'xl')+'<b>'+esc(tn(sd[1]))+'</b></div></div>'+
  '<p class="ss-opp"><span>Siła rywala <b>'+Math.round(X.teamStr(m.opp))+'</b></span>'+(t&&t.stars&&t.stars.length?'<span>Gwiazda <b>'+esc(sur(t.stars[0]))+'</b></span>':'')+'</p>'}
 function midVs(m){var sd=sides(m);var r=m.res?'<b class="ss-rs r'+m.res+'">'+((m.home||m.neutral)?m.gP+':'+m.gO:m.gO+':'+m.gP)+'</b>':'<em>vs</em>';
  return '<div class="ss-mv">'+flag(sd[0],mob()?'md':'lg')+'<b>'+esc(tn(sd[0]))+'</b>'+r+'<b>'+esc(tn(sd[1]))+'</b>'+flag(sd[1],mob()?'md':'lg')+'<small>'+esc(venue(m))+'</small></div>'}
 function topHead(){var s=S();var m=s.media&&s.media[0];if(m)return m.t;var n=s.news&&s.news[0];return n?n.t:''}
 function hub(){var s=S(),w=s.win,g=MM.setGoal(w);
  var h='<div class="ss-fill ss-hub"><p class="ss-eye">'+esc(w.title)+' · '+X.MON[w.m]+' '+w.y+'</p>';
- h+=w.matches.length===1?bigVs(w.matches[0]):'<div class="ss-mvs">'+w.matches.map(midVs).join('')+'</div>';
+ h+=w.matches.length===1?bigVs(w.matches[0]):'<div class="ss-duo">'+PROUI.star(sides(w.matches[0])[0],'l')+PROUI.star(sides(w.matches[0])[1],'r')+'</div><div class="ss-mvs">'+w.matches.map(midVs).join('')+'</div>';
  if(g)h+='<p class="ss-goal"><i>🎯</i><span>Cel PZPN</span><b>'+esc(g.text)+'</b></p>';
  if(s.newSong)h+='<a class="ss-songp" href="https://www.youtube.com/watch?v='+X.SONGS[s.newSong].i+'" target="_blank" rel="noopener">🎵 Odblokowana piosenka: <b>'+esc(X.SONGS[s.newSong].t)+'</b> ▶</a>';
  var hd=topHead();if(hd)h+='<button class="ss-tick" data-a="tab" data-v="media"><i>📰</i><span>'+esc(hd)+'</span><em>›</em></button>';
@@ -76,7 +76,7 @@ function hub(){var s=S(),w=s.win,g=MM.setGoal(w);
 
 /* ---------- między zgrupowaniami ---------- */
 function betweenView(){var s=S();var all=eligible().filter(function(p){return !p.ret});
- function row(p,txt,cls){return '<button class="ss-nr '+(cls||'')+'" data-a="pinfo" data-v="'+p.id+'"><i class="t'+tier(p.ovr)+'">'+p.ovr+'</i><span><b>'+esc(p.n)+'</b><small>'+txt+'</small></span>'+formIc(p)+'</button>'}
+ function row(p,txt,cls){return '<button class="ss-nr '+(cls||'')+'" data-a="pinfo" data-v="'+p.id+'">'+pf(p)+'<i class="t'+tier(p.ovr)+'">'+p.ovr+'</i><span><b>'+esc(p.n)+'</b><small>'+txt+'</small></span>'+formIc(p)+'</button>'}
  function stat(p){var c=p.cs||{a:0,g:0};return esc(p.cl)+' · '+(c.g>0&&p.pos!=='GK'?c.g+' gol'+(c.g===1?'':c.g<5?'e':'i')+' w '+c.a+' m.':c.a+' m. w sezonie')}
  function why(p){return esc(p.cl)+' · '+(p.mins<.35?'siedzi na ławce':'słaba forma')}
  var hot=all.filter(function(p){return !p.inj&&p.mins>=.5&&p.form>=0}).sort(function(a,b){return (b.form*3+(b.cs?b.cs.g:0)*.8+b.ovr*.15)-(a.form*3+(a.cs?a.cs.g:0)*.8+a.ovr*.15)}).slice(0,4);
@@ -99,7 +99,7 @@ function recSet(){var all=eligible().filter(function(p){return !p.inj});var by={
 function ptile(p,on,rec){var e=Math.round(X.eff(p)),dis=p.inj>0;var ic='';
  if(dis)ic='🚑'+p.inj+'t';else{if(p.form>=2)ic+='🔥';if(X.age(p)<=21&&p.pot>=82)ic+='🌱';if(p.mins<.35)ic+='🪑';if(p.caps===0)ic+='🆕'}
  return '<button class="ss-tl t'+tier(e)+(on?' on':'')+(dis?' inj':'')+'" data-a="tog" data-v="'+p.id+'"'+(dis?' disabled':'')+'>'+
- '<span class="ss-tr">'+e+'<small>'+X.POSN[p.pos]+'</small></span><span class="ss-tn"><b>'+esc(sur(p.n))+'</b><small>'+esc(p.cl)+'</small></span>'+
+ '<span class="ss-tr">'+pf(p)+'<u>'+e+'</u>'+'<small>'+X.POSN[p.pos]+'</small></span><span class="ss-tn"><b>'+esc(sur(p.n))+'</b><small>'+esc(p.cl)+'</small></span>'+
  '<span class="ss-ti">'+formIc(p)+(ic?'<em>'+ic+'</em>':'')+'</span>'+(rec&&!on&&!dis?'<i class="ss-rec">★</i>':'')+'<i class="ss-chk">✓</i></button>'}
 function callup(){var sel=UI.sel,rec=recSet(),g=UI.cg;
  var list=eligible().filter(function(p){return grpOf(p)===g});list.sort(function(a,b){return (a.inj?1:0)-(b.inj?1:0)||X.eff(b)-X.eff(a)});
@@ -145,10 +145,10 @@ function pitchHTML(xi,mode){var s=S(),F=X.FORM[s.tac.f];var cap=s.capTmp||s.cap;
  return '<div class="ss-pitch"><i class="pl a"></i><i class="pl b"></i><i class="pl c"></i><i class="pl d"></i>'+xi.map(function(e){var p=P(e.id),pos=F[e.i]||[e.slot,.5,.5];var f=X.fit(p.pos,e.slot);var key=(mode==='pre'?'x:':'m:')+(mode==='pre'?e.i:e.id);
   var yc=mode==='m'&&M&&M.ev.some(function(v){return v.kind==='yellow'&&v.sid===e.id&&v.min<=UI.MV.V.clock});
   return '<div class="ss-pt'+(f<.9?' bad':f<1?' meh':'')+(UI.pick===key?' pk':'')+'" style="left:'+(pos[2]*100).toFixed(1)+'%;top:'+pTop(pos[1]).toFixed(1)+'%" data-drag="'+key+'" data-drop="'+key+'" data-a="pt" data-v="'+key+'">'+
-  '<i class="t'+tier(X.eff(p,e.slot))+'">'+Math.round(X.eff(p,e.slot))+'</i><b>'+esc(sur(p.n))+(cap===p.id?' ©':'')+(yc?' 🟨':'')+'</b><small>'+X.POSN[e.slot]+'</small></div>'}).join('')+'</div>'}
+  ''+pf(p)+'<i class="t'+tier(X.eff(p,e.slot))+'">'+Math.round(X.eff(p,e.slot))+'</i><b>'+esc(sur(p.n))+(cap===p.id?' ©':'')+(yc?' 🟨':'')+'</b><small>'+X.POSN[e.slot]+'</small></div>'}).join('')+'</div>'}
 function benchHTML(ids,mode){if(!ids.length)return '<p class="ss-mut">Ławka pusta.</p>';
  return '<div class="ss-bench">'+ids.map(function(id){var p=P(id);var key='b:'+id;var e=Math.round(p.ovr);
-  return '<div class="ss-bc'+(p.inj?' inj':'')+(UI.pick===key?' pk':'')+'" data-drag="'+key+'" data-drop="'+key+'" data-a="bc" data-v="'+key+'"><i class="t'+tier(e)+'">'+e+'</i><b>'+esc(sur(p.n))+'</b><small>'+X.POSN[p.pos]+'</small></div>'}).join('')+'</div>'}
+  return '<div class="ss-bc'+(p.inj?' inj':'')+(UI.pick===key?' pk':'')+'" data-drag="'+key+'" data-drop="'+key+'" data-a="bc" data-v="'+key+'">'+pf(p)+'<i class="t'+tier(e)+'">'+e+'</i><b>'+esc(sur(p.n))+'</b><small>'+X.POSN[p.pos]+'</small></div>'}).join('')+'</div>'}
 function pre(){var s=S(),w=s.win,m=w.matches[w.mi];ensureXI();var R=MM.lineRatings(s.xi,s.tac);var ch=chancesArr(m,R);var sd=sides(m);
  var bench=s.squad.filter(function(id){return !s.xi.some(function(e){return e.id===id})&&!P(id).inj});
  var h='<div class="ss-fill ss-prew"><div class="ss-pc">'+
@@ -162,8 +162,8 @@ function pre(){var s=S(),w=s.win,m=w.matches[w.mi];ensureXI();var R=MM.lineRatin
 function slotSheet(i){var s=S();var e=s.xi.filter(function(x){return x.i===i})[0];var cand=s.squad.map(P).filter(function(p){return !p.inj&&p.id!==e.id});
  cand.sort(function(a,b){return X.eff(b,e.slot)-X.eff(a,e.slot)});
  UI.modal='<p class="ss-eye">'+X.POSN[e.slot]+' · teraz: '+esc(sur(P(e.id).n))+'</p><h3>Kto zagra?</h3><div class="ss-opts">'+cand.slice(0,6).map(function(p){var inXI=s.xi.some(function(x){return x.id===p.id});var v=Math.round(X.eff(p,e.slot));
-  return '<button class="ss-opt" data-a="put" data-v="'+i+'" data-p="'+p.id+'"><i class="t'+tier(v)+'">'+v+'</i><b>'+esc(sur(p.n))+'</b><small>'+X.POSN[p.pos]+(inXI?' · zamiana':'')+'</small>'+formIc(p)+'</button>'}).join('')+'</div>'+((s.capTmp||s.cap)!==e.id?btn('© '+esc(sur(P(e.id).n))+' kapitanem','setCap','ghost sm ss-mcap',' data-v="'+e.id+'"'):'<p class="ss-mut">© To twój kapitan.</p>');render()}
-function capSheet(){var s=S();UI.modal='<h3>Kapitan</h3><div class="ss-opts">'+s.xi.map(function(e){return P(e.id)}).sort(function(a,b){return b.caps-a.caps}).map(function(p){return '<button class="ss-opt'+((s.capTmp||s.cap)===p.id?' on':'')+'" data-a="setCap" data-v="'+p.id+'"><i class="t'+tier(p.ovr)+'">'+p.ovr+'</i><b>'+esc(sur(p.n))+'</b><small>'+p.caps+' meczów</small></button>'}).join('')+'</div>';render()}
+  return '<button class="ss-opt" data-a="put" data-v="'+i+'" data-p="'+p.id+'">'+pf(p)+'<i class="t'+tier(v)+'">'+v+'</i><b>'+esc(sur(p.n))+'</b><small>'+X.POSN[p.pos]+(inXI?' · zamiana':'')+'</small>'+formIc(p)+'</button>'}).join('')+'</div>'+((s.capTmp||s.cap)!==e.id?btn('© '+esc(sur(P(e.id).n))+' kapitanem','setCap','ghost sm ss-mcap',' data-v="'+e.id+'"'):'<p class="ss-mut">© To twój kapitan.</p>');render()}
+function capSheet(){var s=S();UI.modal='<h3>Kapitan</h3><div class="ss-opts">'+s.xi.map(function(e){return P(e.id)}).sort(function(a,b){return b.caps-a.caps}).map(function(p){return '<button class="ss-opt'+((s.capTmp||s.cap)===p.id?' on':'')+'" data-a="setCap" data-v="'+p.id+'">'+pf(p)+'<i class="t'+tier(p.ovr)+'">'+p.ovr+'</i><b>'+esc(sur(p.n))+'</b><small>'+p.caps+' meczów</small></button>'}).join('')+'</div>';render()}
 
 /* ---------- przeciągnij i upuść ---------- */
 var DR=null,noClick=0;
@@ -196,13 +196,12 @@ function matchShell(){var s=S(),m=s.win.matches[s.win.mi];var sd=sides(m);
  return '<div class="ss-match"><div class="ss-stage" id="ssStage"><canvas id="ssCv" width="800" height="500"></canvas></div>'+
  '<div class="ss-hud"><div class="ss-sb">'+flag(sd[0],'sm')+'<b>'+esc(sd[0])+'</b><strong id="ssSc">0 : 0</strong><b>'+esc(sd[1])+'</b>'+flag(sd[1],'sm')+'<em id="ssMin">0\'</em></div>'+
  '<div class="ss-pb" id="ssPb"><i style="width:50%"></i></div>'+
- '<div class="ss-htr"><button class="ss-hb" data-a="spd" id="ssSpd"><small>Tempo</small> x'+UI.spd+'</button><button class="ss-hb" data-a="skip">Przewiń do końca ⏭</button>'+(UI.full?'':'<button class="ss-hb" data-a="full">⛶</button>')+'</div>'+
+ '<div class="ss-htr"><button class="ss-hb" data-a="spd" id="ssSpd"><small>Tempo</small> x'+UI.spd+'</button><button class="ss-hb endb" data-a="skip">Dokończ mecz</button>'+(UI.full?'':'<button class="ss-hb" data-a="full">⛶</button>')+'</div>'+
  '<div class="ss-com" id="ssComm">Sędzia gwiżdże. Zaczynamy!</div><div class="ss-tip" id="ssNote"></div>'+
  '<div class="ss-ctl" id="ssCtl"><button class="ss-mb" data-a="sty">⚙ <span>Styl</span></button><button class="ss-mb go" data-a="subs">🔁 <span>Zmiany</span> <em id="ssSubs">0/5</em></button></div>'+
  '<div class="ss-end" id="ssEnd"></div></div><div class="ss-ov" id="ssOv"></div></div>'}
-var three=0;function need3D(cb){if(window.THREE||UI.no3d){cb();return}if(three===1){setTimeout(function(){need3D(cb)},120);return}three=1;toast('⚽ Wchodzimy na stadion...');
- var sc=document.createElement('script');var me=document.querySelector('script[src*="ss_ui.js"]');sc.src=(me?me.src.replace(/ss_ui\.js.*$/,''):'assets/')+'three.min.js';sc.onload=function(){three=2;cb()};sc.onerror=function(){UI.no3d=1;three=2;cb()};document.head.appendChild(sc)}
-function startMatch(){if(!window.THREE&&!UI.no3d){need3D(startMatch);return}var s=S(),w=s.win,m=w.matches[w.mi];if(s.capTmp)s.cap=s.capTmp;
+function need3D(cb){PROBOOT.load(function(ok){if(!ok)UI.no3d=1;cb()},{host:root})}
+function startMatch(){if(!PROBOOT.ready()&&!UI.no3d){need3D(startMatch);return}var s=S(),w=s.win,m=w.matches[w.mi];if(s.capTmp)s.cap=s.capTmp;
  var M=MM.newMatch(m);MM.startHalf(M,1);UI.MV={M:M,per:'h1',end:false,tip:0,sheet:null};s.phase='match';UI.tab='pulpit';UI.pick=null;
  if(mob()&&!UI.full)setFull(true);render()}
 function mountMatch(){var MV=UI.MV,M=MV.M;var stage=document.getElementById('ssStage'),cv=document.getElementById('ssCv');
@@ -242,7 +241,7 @@ function openSheet(kind){var MV=UI.MV;MV.sheet=kind;MV.V.stop();UI.pick=null;ren
 function injurySheet(e){var MV=UI.MV,M=MV.M;var x=M.xi.filter(function(q){return q.id===e.sid})[0];if(!x){MV.V.start();return}
  MV.inj=e;var opts=MM.benchOptions(M,x.slot,4);
  MV.injH='<div class="ss-sheet sm" data-a="noop"><p class="ss-eye">🚑 Kontuzja · '+e.min+'\'</p><h3>'+esc(P(e.sid).n)+' nie da rady</h3><p class="ss-mut">Kto wchodzi na '+X.POSN[x.slot]+'?</p><div class="ss-opts">'+
-  (M.subs<5?opts.map(function(id){var p=P(id),v=Math.round(X.eff(p,x.slot));return '<button class="ss-opt" data-a="injIn" data-v="'+id+'"><i class="t'+tier(v)+'">'+v+'</i><b>'+esc(sur(p.n))+'</b><small>'+X.POSN[p.pos]+'</small></button>'}).join(''):'<p>Limit zmian wykorzystany.</p>')+'</div><div class="ss-cta">'+btn('Gra dalej osłabiony','injStay','ghost')+'</div></div>';
+  (M.subs<5?opts.map(function(id){var p=P(id),v=Math.round(X.eff(p,x.slot));return '<button class="ss-opt" data-a="injIn" data-v="'+id+'">'+pf(p)+'<i class="t'+tier(v)+'">'+v+'</i><b>'+esc(sur(p.n))+'</b><small>'+X.POSN[p.pos]+'</small></button>'}).join(''):'<p>Limit zmian wykorzystany.</p>')+'</div><div class="ss-cta">'+btn('Gra dalej osłabiony','injStay','ghost')+'</div></div>';
  MV.sheet='inj';renderOv()}
 function closeSheet(){var MV=UI.MV;var k=MV.sheet;MV.sheet=null;UI.pick=null;renderOv();
  if(k==='ht'){MM.startHalf(MV.M,2);MV.per='h2';MV.V.start('h2')}else MV.V.start()}
@@ -314,9 +313,9 @@ function dbView(){var all=eligible();var q=UI.dbq.toLowerCase();var list=all.fil
  return '<div class="ss-bar"><div class="ss-seg sm">'+[['ALL','Wszyscy'],['BR','BR'],['OBR','OBR'],['POM','POM'],['NAP','NAP'],['U21','U21']].map(function(f){return '<button class="'+(UI.dbf===f[0]?'on':'')+'" data-a="dbf" data-v="'+f[0]+'">'+f[1]+'</button>'}).join('')+'</div>'+
  '<input class="ss-q" data-a="dbq" placeholder="Szukaj..." value="'+esc(UI.dbq)+'"></div>'+
  '<div class="ss-sortb">'+[['ovr','Ocena'],['pot','Potencjał'],['form','Forma'],['age','Wiek']].map(function(o){return '<button class="'+(UI.dbs===o[0]?'on':'')+'" data-a="dbs" data-v="'+o[0]+'">'+o[1]+'</button>'}).join('')+'<span>'+list.length+' piłkarzy</span></div>'+
- '<div class="ss-fill ss-list">'+list.map(function(p){return '<button class="ss-row" data-a="pinfo" data-v="'+p.id+'"><i class="t'+tier(p.ovr)+'">'+p.ovr+'</i><span><b>'+esc(p.n)+'</b><small>'+X.POSN[p.pos]+' · '+esc(p.cl)+' · '+X.age(p)+' l.'+(p.inj?' · 🚑':'')+'</small></span>'+formIc(p)+'<em class="ss-pot">'+'★★★★★'.slice(0,p.pot>=88?5:p.pot>=82?4:p.pot>=76?3:p.pot>=70?2:1)+'</em></button>'}).join('')+'</div>'}
+ '<div class="ss-fill ss-list">'+list.map(function(p){return '<button class="ss-row" data-a="pinfo" data-v="'+p.id+'">'+pf(p)+'<i class="t'+tier(p.ovr)+'">'+p.ovr+'</i><span><b>'+esc(p.n)+'</b><small>'+X.POSN[p.pos]+' · '+esc(p.cl)+' · '+X.age(p)+' l.'+(p.inj?' · 🚑':'')+'</small></span>'+formIc(p)+'<em class="ss-pot">'+'★★★★★'.slice(0,p.pot>=88?5:p.pot>=82?4:p.pot>=76?3:p.pot>=70?2:1)+'</em></button>'}).join('')+'</div>'}
 function pinfo(id){var p=P(id);function c(l,v){return '<div><small>'+l+'</small><b>'+v+'</b></div>'}
- UI.modal='<div class="ss-pi"><i class="t'+tier(p.ovr)+'">'+p.ovr+'</i><div><h3>'+esc(p.n)+'</h3><p class="ss-mut">'+X.POSN[p.pos]+' · '+X.age(p)+' lat · '+esc(p.cl)+'</p></div></div><div class="ss-pg">'+
+ UI.modal='<div class="ss-pi">'+pf(p)+'<i class="t'+tier(p.ovr)+'">'+p.ovr+'</i><div><h3>'+esc(p.n)+'</h3><p class="ss-mut">'+X.POSN[p.pos]+' · '+X.age(p)+' lat · '+esc(p.cl)+'</p></div></div><div class="ss-pg">'+
  c('Potencjał',p.pot)+c('Forma',formIc(p))+c('Minuty w klubie',Math.round(p.mins*100)+'%')+c('Kadra',p.caps+' m. / '+p.g+' g.')+c('Sezon',p.cs.a+' m. / '+p.cs.g+' g.')+c('Zdrowie',p.inj?'🚑 '+p.inj+' tyg.':'✅')+'</div>';render()}
 function compView(){var s=S();var ids=Object.keys(s.comps).reverse().slice(0,3);var i=Math.min(UI.comp,ids.length-1);
  var h='<div class="ss-fill ss-comp">';
