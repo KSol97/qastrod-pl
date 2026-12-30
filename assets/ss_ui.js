@@ -45,7 +45,7 @@ function render(){var s=S();if(s)norm(s);
  var scr=UI.tab==='pulpit'?pulpit():UI.tab==='kadra'?dbView():UI.tab==='rozgr'?compView():UI.tab==='media'?mediaView():gabView();
  app.className='ss-app';PROUI.bg(root,UI.tab==='pulpit'?(UI.between&&s.phase==='hub'?'news':s.phase==='post'&&UI.post?UI.post.res:s.phase):UI.tab);
  var key=UI.tab+':'+s.phase+':'+(UI.between?1:0);var na=UI.lastKey===key?' noanim':'';UI.lastKey=key;
- app.innerHTML=header()+'<div class="ss-body">'+nav()+'<main class="ss-scr k-'+(UI.tab==='pulpit'?(UI.between&&s.phase==='hub'?'news':s.phase):UI.tab)+na+'">'+scr+'</main></div>'+(UI.tab==='pulpit'?PROQ.level(s,'m',pqR()):'')+(UI.modal?'<div class="ss-modal" data-a="mclose"><div class="ss-mbox" data-a="noop">'+UI.modal+'</div></div>':'');
+ app.innerHTML=header()+'<div class="ss-body">'+nav()+'<main class="ss-scr k-'+(UI.tab==='pulpit'?(UI.between&&s.phase==='hub'?'news':s.phase):UI.tab)+na+'">'+scr+'</main></div>'+(UI.tab==='pulpit'&&s.phase==='hub'&&!UI.between?PROQ.level(s,'m',pqR()):'')+(UI.modal?'<div class="ss-modal" data-a="mclose"><div class="ss-mbox" data-a="noop">'+UI.modal+'</div></div>':'');
  if(s.newAch&&s.newAch.length){toast('🏆 Osiągnięcie: '+s.newAch.join(', '));s.newAch=[];X.save()}}
 
 function startScreen(){var has=X.load();var form=!has||UI.newForm;
@@ -342,7 +342,7 @@ function gabView(){var s=S(),st=s.stats;function c(l,v){return '<div><b>'+v+'</b
  '<div class="ss-mini">'+(UI.confNew?btn('Tak, usuń kadencję','newConf','bad sm')+btn('Anuluj','newNo','ghost sm'):btn('Nowa kadencja','newAsk','ghost sm'))+'</div></div>'}
 
 /* ---------- toast ---------- */
-var tT=0;function toast(m){var el=document.getElementById('ssToast');el.textContent=m;el.classList.add('on');clearTimeout(tT);tT=setTimeout(function(){el.classList.remove('on')},2400)}
+var tQ=[],tB=0,tNo=/Konferencja zakończona|Formacja |Styl: |Najlepsza jedenastka|Grają rezerwowi|Zamiana pozycji|Asystent wybrał/;function toast(m){if(!m||tNo.test(m))return;if(tQ.length<3&&tQ.indexOf(m)<0)tQ.push(m);tNext()}function tNext(){if(tB||!tQ.length)return;var el=document.getElementById('ssToast');if(!el||document.querySelector('#ss .pq-ov,#ss .ss-match')&&!document.querySelector('#ssOv.on')){setTimeout(tNext,700);return}tB=1;el.textContent=tQ.shift();el.classList.add('on');setTimeout(function(){el.classList.remove('on');setTimeout(function(){tB=0;tNext()},350)},2600)}
 var GI={tr:'❤ Zaufanie kibiców. Spada po porażkach, rośnie po wygranych.',pr:'📰 Presja mediów. Im wyżej, tym ostrzejsze nagłówki.',mo:'💪 Nastrój w szatni. Pominięci gwiazdorzy go psują.',rk:'🌍 Miejsce Polski w rankingu.'};
 
 /* ---------- zdarzenia ---------- */

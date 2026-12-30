@@ -1,7 +1,7 @@
 /* Qastrod: piłkarze 3D (jedna rzeźbiona sylwetka, fryzury, zarost, dowolne stroje) | qastrod.pl */
 (function(){
 'use strict';
-var me=document.currentScript||document.querySelector('script[src*="pro_char.js"]');var BASE=(me?me.src.replace(/pro_char\.js.*$/,''):'assets/')+'pro/',VER='?v=pro3';
+var me=document.currentScript||document.querySelector('script[src*="pro_char.js"]');var BASE=(me?me.src.replace(/pro_char\.js.*$/,''):'assets/')+'pro/',VER='?v=pro4';
 var A=.617,BN=['root','hips','spine','chest','neck','head','uarmL','farmL','handL','uarmR','farmR','handR','thighL','shinL','footL','thighR','shinR','footR'];
 var SH=[.195,1.44],LU=.2708,LF=.2300;
 /* kość: rodzic, położenie względem rodzica w pozie spoczynkowej; ręce opuszczone = obrót 0 */
