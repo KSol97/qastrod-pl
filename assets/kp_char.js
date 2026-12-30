@@ -151,16 +151,13 @@ function make(T3){
   return P}
  /* ---------- animacje: P.sp (m/s), P.kick (s pozostałe z .38), P.foot 'R'/'L', P.juggle, P.head, P.cele{type,t}, P.dive, P.ready ---------- */
  function animate(P,dt){var B=P.B;P.lsp+=(P.sp-P.lsp)*Math.min(1,dt*8);var sp=P.lsp;
-  var amp=clamp(sp/7,0,1),spr=clamp((sp-5)/3,0,1);P.ph+=dt*(4+sp*1.3);var sw=Math.sin(P.ph),cw=Math.cos(P.ph);var A=.55+.35*spr;
-  B.root.position.set(0,Math.abs(cw)*.05*amp-.025*amp,0);B.root.rotation.set(0,0,0);
-  B.hips.rotation.set(0,-sw*.12*amp,0);B.spine.rotation.set(.1*amp+.04*spr,sw*.08*amp,0);B.chest.rotation.set(.04*amp,sw*.08*amp,0);B.neck.rotation.set(-.06*amp,0,0);B.head.rotation.set(-.05*amp,0,0);
-  B.thighL.rotation.set(sw*A*amp-.04*amp,0,-.03);B.thighR.rotation.set(-sw*A*amp-.04*amp,0,.03);
-  B.shinL.rotation.set(Math.max(0,-cw)*1.35*amp+.06,0,0);B.shinR.rotation.set(Math.max(0,cw)*1.35*amp+.06,0,0);
-  B.footL.rotation.set(-.2*amp*Math.max(0,cw),0,0);B.footR.rotation.set(-.2*amp*Math.max(0,-cw),0,0);
-  B.uarmL.rotation.set(-sw*.75*amp,0,.1+.06*amp);B.uarmR.rotation.set(sw*.75*amp,0,-.1-.06*amp);
-  B.farmL.rotation.set(-.3-1.0*amp,0,0);B.farmR.rotation.set(-.3-1.0*amp,0,0);
-  if(amp<.12){var br=Math.sin(P.ph*.45)*.02;B.spine.rotation.x=.03+br;B.uarmL.rotation.z=.14;B.uarmR.rotation.z=-.14;B.farmL.rotation.x=-.25;B.farmR.rotation.x=-.25;B.thighL.rotation.z=-.06;B.thighR.rotation.z=.06}
-  if(P.ready){B.root.position.y=-.06;B.thighL.rotation.x=-.25;B.thighR.rotation.x=-.25;B.shinL.rotation.x=.45;B.shinR.rotation.x=.45;B.spine.rotation.x=.22;B.uarmL.rotation.set(-.4,0,.45);B.uarmR.rotation.set(-.4,0,-.45);B.farmL.rotation.x=-.6;B.farmR.rotation.x=-.6}
+  var amp=clamp(sp/7,0,1),AN=PROCH.AN,busy=!!(P.slide||P.dive||P.cele),dy=P.yaw-(P.yo==null?P.yaw:P.yo);while(dy>3.1416)dy-=6.2832;while(dy<-3.1416)dy+=6.2832;P.yo=P.yaw;
+  var gx=P.g.position.x,gz=P.g.position.z,lat=0;if(P.gx!=null&&dt>0)lat=((gx-P.gx)*Math.cos(P.yaw)-(gz-P.gz)*Math.sin(P.yaw))/dt;P.gx=gx;P.gz=gz;P.la=(P.la||0)+(clamp(lat,-6,6)-(P.la||0))*Math.min(1,dt*9);
+  P.acc=(P.acc||0)+(clamp(dt?(sp-(P.os||0))/dt:0,-14,14)-(P.acc||0))*Math.min(1,dt*5);P.os=sp;P.trn=(P.trn||0)+(clamp(dt?dy/dt*.22:0,-1,1)-(P.trn||0))*Math.min(1,dt*5);
+  AN.run(B,P,sp,dt,{busy:busy,c:P.drc,drb:P.drb});P.drc=P.drb=null;
+  if(sp<.5&&!busy){var br=Math.sin(P.ph*.45)*.02,ws=Math.sin(P.ph*.31);B.spine.rotation.x=.03+br;B.hips.rotation.z=ws*.04;B.spine.rotation.z=-ws*.04;B.uarmL.rotation.z=.14;B.uarmR.rotation.z=-.14;B.farmL.rotation.x=-.25;B.farmR.rotation.x=-.25;B.thighL.rotation.z=.06;B.thighR.rotation.z=-.06}
+  if(P.isGk&&!busy)AN.gkSet(B,P,dt,P.ready&&sp<4?1:0,P.la);
+  else if(P.ready){B.root.position.y=-.06;B.thighL.rotation.x=-.32;B.thighR.rotation.x=-.32;B.shinL.rotation.x=.55;B.shinR.rotation.x=.55;B.footL.rotation.x=-.23;B.footR.rotation.x=-.23;B.spine.rotation.x=.24;B.uarmL.rotation.set(-.4,0,.40);B.uarmR.rotation.set(-.4,0,-.40);B.farmL.rotation.x=-.7;B.farmR.rotation.x=-.7}
   /* kopnięcie */
   if(P.kick>0){P.kick-=dt;var kt=clamp(1-P.kick/.38,0,1);var R=P.foot==='L'?'L':'R',O=R==='L'?'R':'L';
    B['thigh'+R].rotation.x=kt<.45?.9*(kt/.45):.9-2.2*((kt-.45)/.55);B['shin'+R].rotation.x=kt<.5?1.3*(kt/.5):Math.max(.08,1.3-(kt-.5)*3.6);B['thigh'+O].rotation.x=.05;B['shin'+O].rotation.x=.2;
@@ -173,10 +170,8 @@ function make(T3){
   if(P.head>0){P.head-=dt;var hk=clamp(1-P.head/.7,0,1);var air=Math.sin(hk*Math.PI);B.root.position.y=air*.55;var arch=hk<.5?-.45*(hk/.5):-.45+1.0*((hk-.5)/.5);B.spine.rotation.x=arch*.8;B.chest.rotation.x=arch*.5;B.neck.rotation.x=arch*.6;B.head.rotation.x=arch*.5;B.uarmL.rotation.set(-.6*air,0,.6+.8*air);B.uarmR.rotation.set(-.6*air,0,-.6-.8*air);B.farmL.rotation.x=-.9;B.farmR.rotation.x=-.9;B.thighL.rotation.x=-.5*air;B.thighR.rotation.x=-.2*air;B.shinL.rotation.x=1.1*air;B.shinR.rotation.x=1.3*air}
   /* bramkarz: parada (P.dive={t,s:1/-1,high}) */
   if(P.dive){var v=P.dive;v.t+=dt;var p1=clamp(v.t/.38,0,1),ep=1-(1-p1)*(1-p1),up=v.t>1.6?clamp((v.t-1.6)/.6,0,1):0;
-   B.thighL.rotation.set(0,0,0);B.thighR.rotation.set(0,0,0);B.shinL.rotation.x=.1;B.shinR.rotation.x=.1;B.spine.rotation.set(0,0,0);B.hips.rotation.set(0,0,0);B.chest.rotation.set(0,0,0);
-   var rl=1.3*ep*(1-up)*v.s;B.root.rotation.z=rl;var dxs=rl>=0?-1:1,lat=.8*ep*(1-up),arc=(v.high?.55:.28)*Math.sin(Math.min(1,v.t/.5)*Math.PI)*(1-up),hipY=Math.max(.24,.96*Math.cos(rl))+arc;B.root.position.x=dxs*lat+.96*Math.sin(rl);B.root.position.y=hipY-.96*Math.cos(rl);
-   var ar=2.95*Math.min(1,v.t/.2)*(1-up);B.uarmL.rotation.set(0,0,Math.max(.12,ar));B.uarmR.rotation.set(0,0,-Math.max(.12,ar));B.farmL.rotation.x=-.08;B.farmR.rotation.x=-.08;
-   B.thighL.rotation.set(-.25*ep,0,-.2*ep);B.thighR.rotation.set(.2*ep,0,.15*ep);B.shinL.rotation.x=.5*ep;B.shinR.rotation.x=.25*ep;if(v.t>2.4)P.dive=null}
+   var rl=1.3*ep*(1-up)*v.s;B.root.rotation.set(0,0,rl);var dxs=rl>=0?-1:1,lat2=.8*ep*(1-up),arc=(v.high?.55:.28)*Math.sin(Math.min(1,v.t/.5)*Math.PI)*(1-up),hipY=Math.max(.24,.96*Math.cos(rl))+arc;B.root.position.x=dxs*lat2+.96*Math.sin(rl);B.root.position.y=hipY-.96*Math.cos(rl);B.root.position.z=0;
+   var crv=.75*Math.sin(clamp(v.t/.18,0,1)*Math.PI)+.5*Math.sin(up*Math.PI);AN.gkDive(B,Math.abs(rl)<.01?.01*v.s:rl,clamp(v.t/.26,0,1)*(1-up),crv,clamp((v.t-.4)*2,0,1));if(v.t>2.4)P.dive=null}
   /* wślizg (P.slide={t}) nogami do przodu */
   if(P.slide){var vs=P.slide;vs.t+=dt;var sk=clamp(vs.t/.16,0,1)*(vs.t>1.25?clamp(1-(vs.t-1.25)/.45,0,1):1),rs=-.95*sk;B.root.rotation.x=rs;var hy=lerp(.96,.32,sk);B.root.position.z=-.96*Math.sin(rs);B.root.position.y=hy-.96*Math.cos(rs);
    B.thighR.rotation.set(-.55*sk,0,0);B.shinR.rotation.x=.05;B.footR.rotation.x=-.4*sk;B.thighL.rotation.set(-.1*sk,0,-.15*sk);B.shinL.rotation.x=1.5*sk;B.spine.rotation.set(.55*sk,0,0);B.neck.rotation.x=.25*sk;B.uarmL.rotation.set(.9*sk,0,.35);B.farmL.rotation.x=-.1;B.uarmR.rotation.set(-.3,0,-.9*sk);if(vs.t>1.75)P.slide=null}

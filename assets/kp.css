@@ -343,6 +343,12 @@
 .kp-shop .off,.kp-sh button:disabled{opacity:.75}
 .kp-mgh .kp-sub{white-space:nowrap;display:block}.kp-mgh{min-width:150px}
 #kp:has(.kp-mgh) .kp-ban{top:clamp(118px,19%,190px)}
+.kp-hint{position:absolute;left:50%;top:19%;transform:translate(-50%,-14px) scale(.94);opacity:0;pointer-events:none;transition:.22s;background:rgba(9,17,38,.94);border:2px solid #ffd84a;color:#fff;font:700 21px/1.3 Barlow,Arial,sans-serif;padding:12px 20px;border-radius:16px;white-space:nowrap;z-index:8;box-shadow:0 14px 34px rgba(0,0,0,.4)}.kp-hint.on{opacity:1;transform:translate(-50%,0) scale(1)}.kp-hint kbd{display:inline-block;background:#fff;color:#0b1730;border-radius:8px;padding:2px 10px;margin:0 3px;font:700 18px/1.4 Barlow,Arial,sans-serif;box-shadow:0 3px 0 #9fb0cc}.kp-hint b{color:#ffd84a}
+.kp-acts .pls{animation:kpPls .55s ease-in-out infinite alternate!important;outline:5px solid #ffd84a}@keyframes kpPls{to{transform:scale(1.14)}}
+.kp-live.aim .kp-acts button:not(.a-shot),.kp-live.aim .kp-joy,.kp-live.aim .kp-sty{opacity:0!important}.kp-live.aim .a-shot{opacity:.55;transform:scale(1.12)}
+.kp-prm span{white-space:nowrap}
+@media(max-width:760px){.kp-hint{font-size:16.5px;padding:9px 14px;top:17%;white-space:normal;width:max-content;max-width:86vw;text-align:center}.kp-prm span{white-space:normal;font-size:15px;max-width:88vw}}
+.kp-flash{opacity:.35!important}
 
 /* Qastrod: nowoczesna oprawa Trenera i Selekcjonera */
 .pro-load{position:absolute;inset:0;z-index:90;display:grid;place-items:center;background:radial-gradient(120% 90% at 50% 110%,#0f5a34 0,#08281f 38%,#050d1c 78%);transition:opacity .35s}
