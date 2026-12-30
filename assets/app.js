@@ -27,7 +27,7 @@
   /* ---------- karta wideo ---------- */
   function card(s, opts){
     opts = opts || {};
-    var url = "https://www.youtube.com/watch?v=" + s.i;
+    var url = s.p || "https://www.youtube.com/watch?v=" + s.i, ext = s.p ? "" : ' rel="noopener" target="_blank"';
     var num = opts.rank ? '<span class="shirt'+(opts.rank<=3?" top":"")+'">'+opts.rank+'</span>' : "";
     var isNew = (typeof s.o === "number" && s.o < 12);
     var flag = isNew ? '<span class="flag">Nowość</span>' : "";
@@ -37,7 +37,7 @@
       + num + flag
       + '<img loading="lazy" src="https://i.ytimg.com/vi/'+s.i+'/hqdefault.jpg" alt="'+esc(s.t)+'" width="480" height="360">'
       + '<span class="play"><i></i></span></button>'
-      + '<div class="card-b"><h3 class="card-t"><a href="'+url+'" rel="noopener" target="_blank">'+esc(s.t)+'</a></h3>'
+      + '<div class="card-b"><h3 class="card-t"><a href="'+url+'"'+ext+'>'+esc(s.t)+'</a></h3>'
       + '<div class="meta">'+tag+'<span class="views">'+fmt(s.v)+'</span></div></div></article>';
   }
   window.qdCard = card;
